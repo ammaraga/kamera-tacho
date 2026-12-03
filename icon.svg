@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d3a8c"/>
+      <stop offset="1" stop-color="#05122e"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f7be0"/>
+      <stop offset="0.55" stop-color="#1747a8"/>
+      <stop offset="1" stop-color="#0a1f4d"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#9fb0c8"/>
+    </linearGradient>
+    <radialGradient id="rim" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#d9e2ee"/>
+      <stop offset="0.7" stop-color="#7d8ba0"/>
+      <stop offset="1" stop-color="#3a4556"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Tacho-Bogen im Hintergrund -->
+  <path d="M96 215 A160 160 0 0 1 416 215" fill="none" stroke="#ffb020" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+  <path d="M256 215 L328 128" stroke="#ffb020" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="256" cy="215" r="10" fill="#ffb020"/>
+  <!-- Geschwindigkeitslinien -->
+  <g stroke="#8fb4ff" stroke-linecap="round" opacity="0.55">
+    <line x1="4" y1="280" x2="30" y2="280" stroke-width="6"/>
+    <line x1="0" y1="306" x2="34" y2="306" stroke-width="6"/>
+    <line x1="6" y1="332" x2="32" y2="332" stroke-width="6"/>
+  </g>
+  <!-- Schatten -->
+  <ellipse cx="262" cy="398" rx="225" ry="13" fill="#000" opacity="0.45"/>
+  <!-- Karosserie -->
+  <path d="M44 340 L42 312 C44 296 60 290 90 286 C140 280 175 276 205 262 C235 244 265 236 300 238 C330 240 352 252 372 268 C400 286 440 290 466 298 C482 304 488 316 486 332 L484 350 Q482 356 474 356 L438 356 A50 50 0 0 0 338 356 L186 356 A50 50 0 0 0 86 356 L56 356 Q44 354 44 340 Z" fill="url(#body)"/>
+  <!-- Fenster -->
+  <path d="M222 262 C248 248 272 244 300 245 C325 246 342 254 358 266 L224 268 Z" fill="#0a1426" stroke="#9fb0c8" stroke-width="3"/>
+  <!-- geschwungene Seitenlinie (C-Linie) -->
+  <path d="M238 258 C198 268 182 300 196 326 C204 340 222 348 248 350" fill="none" stroke="url(#chrome)" stroke-width="10" stroke-linecap="round"/>
+  <!-- Lichter -->
+  <path d="M452 300 L480 310" stroke="#e8f4ff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M46 304 L78 297" stroke="#ff3b3b" stroke-width="7" stroke-linecap="round"/>
+  <!-- Räder -->
+  <g>
+    <circle cx="136" cy="356" r="44" fill="#0b0f14"/>
+    <circle cx="136" cy="356" r="30" fill="url(#rim)"/>
+    <circle cx="136" cy="356" r="8" fill="#1a2230"/>
+    <circle cx="388" cy="356" r="44" fill="#0b0f14"/>
+    <circle cx="388" cy="356" r="30" fill="url(#rim)"/>
+    <circle cx="388" cy="356" r="8" fill="#1a2230"/>
+  </g>
+</svg>

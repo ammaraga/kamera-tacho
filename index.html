@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>Kamera-Tacho</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tacho">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+/* Layout: ein Bildschirm wie ein Kombiinstrument – Tacho oben, Kamerabild, Kennzahlen, Einstellungen darunter */
+:root{
+  --bg:#0b0f14; --panel:#131a22; --line:#243040; --fg:#e8eef5; --muted:#8a9bb0;
+  --accent:#ffb020; --good:#3ddc84; --warn:#ffb020; --bad:#ff5a5f;
+  --f-digits:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body)}
+[hidden]{display:none!important}
+main{max-width:560px;margin:0 auto;padding-block:max(12px,env(safe-area-inset-top)) 32px;
+  padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));
+  display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:700 22px var(--f-digits);letter-spacing:.06em;text-transform:uppercase;margin:0}
+.pill{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.live{color:var(--good);border-color:var(--good)}
+.pill.demo{color:var(--accent);border-color:var(--accent)}
+.gauge{position:relative;width:100%;max-width:100%;aspect-ratio:2/1.15}
+.gauge canvas{width:100%;height:100%;display:block}
+.readout{position:absolute;left:0;right:0;bottom:6%;text-align:center}
+.speed{font:700 clamp(64px,22vw,112px)/1 var(--f-digits);font-variant-numeric:tabular-nums}
+.unit{font:500 16px var(--f-digits);letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+.cam{position:relative;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line);aspect-ratio:4/3;max-width:100%}
+.cam video,.cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam .hint{position:absolute;left:8px;bottom:8px;font-size:12px;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:6px;color:var(--fg)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+.stat b{display:block;font:700 24px/1.1 var(--f-digits);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:420px){.stats{grid-template-columns:repeat(2,1fr)}}
+.q{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.q i{display:block;height:100%;width:0;background:var(--good);transition:width .2s}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px var(--f-body);border-radius:8px;padding:12px 16px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;flex:1 1 auto}
+button.primary{background:var(--accent);color:#1a1200;border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+details{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+summary{cursor:pointer;font-weight:600}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+input,select{font:16px var(--f-body);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:8px}
+.msg{font-size:13px;color:var(--muted);min-height:1.4em}
+.msg.err{color:var(--bad)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}
+.note strong{color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.q i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kamera-Tacho</h1>
+    <span id="mode" class="pill demo">Demo</span>
+  </header>
+
+  <div class="gauge">
+    <canvas id="gauge" width="560" height="322" aria-hidden="true"></canvas>
+    <div class="readout">
+      <div class="speed" id="speed" aria-live="polite">0</div>
+      <div class="unit" id="unitLabel">km/h</div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sMax">0</b><span>Max</span></div>
+    <div class="stat"><b id="sAvg">0</b><span>Schnitt</span></div>
+    <div class="stat"><b id="sDist">0,00</b><span>Strecke km</span></div>
+    <div class="stat"><b id="sGps">–</b><span>GPS</span></div>
+  </div>
+
+  <div class="cam">
+    <video id="video" playsinline muted></video>
+    <canvas id="demo" width="640" height="480"></canvas>
+    <canvas id="overlay" width="640" height="480"></canvas>
+    <span class="hint" id="hint">Demo: simulierte Fahrbahn</span>
+  </div>
+  <div>
+    <div class="note">Bildqualität (Struktur &amp; Eindeutigkeit der Bewegung)</div>
+    <div class="q"><i id="qbar"></i></div>
+  </div>
+
+  <div class="row">
+    <button class="primary" id="btnCam">Kamera starten</button>
+    <button id="btnReset">Zurücksetzen</button>
+  </div>
+  <div class="row">
+    <button id="btnGps">GPS-Vergleich an</button>
+    <button id="btnCal" disabled>Mit GPS kalibrieren</button>
+  </div>
+  <div class="msg" id="msg"></div>
+
+  <details>
+    <summary>Einstellungen &amp; Montage</summary>
+    <div class="grid">
+      <label for="dist">Abstand Kamera → Fahrbahn (m)
+        <input id="dist" type="number" step="0.1" min="0.1" value="1.5"></label>
+      <label for="fov">Bildwinkel horizontal (°)
+        <input id="fov" type="number" step="1" min="20" max="140" value="65"></label>
+      <label for="unit">Einheit
+        <select id="unit"><option value="kmh">km/h</option><option value="mph">mph</option><option value="ms">m/s</option></select></label>
+      <label for="calf">Kalibrierfaktor
+        <input id="calf" type="number" step="0.01" min="0.05" value="1.00"></label>
+    </div>
+    <p class="note"><strong>So montieren:</strong> Handy fest an der Seitenscheibe oder hinten an der Stoßstange halten, Rückkamera schräg nach unten auf den Asphalt neben dem Auto gerichtet. Die App verfolgt, wie schnell die Fahrbahn-Struktur durchs Bild wandert (optischer Fluss). Aus Abstand und Bildwinkel wird berechnet, wie viele Meter ein Bildpunkt sind.</p>
+    <p class="note"><strong>Genauer wird es mit Kalibrierung:</strong> GPS-Vergleich einschalten, mit konstant 30–80 km/h fahren und „Mit GPS kalibrieren" drücken. Die App vergleicht 10 Sekunden lang Kamera und GPS und speichert den Faktor.</p>
+    <p class="note">Schätzwert, kein geeichtes Messgerät. Nur als Beifahrer bedienen.</p>
+  </details>
+</main>
+
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("kt_"+k); return v===null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem("kt_"+k, JSON.stringify(v)); }catch{} }
+};
+
+/* ---------- Einstellungen ---------- */
+const S = { dist: store.get("dist",1.5), fov: store.get("fov",65), unit: store.get("unit","kmh"), calf: store.get("calf",1) };
+$("dist").value = S.dist; $("fov").value = S.fov; $("unit").value = S.unit; $("calf").value = (+S.calf).toFixed(2);
+for (const k of ["dist","fov","unit","calf"]) $(k).addEventListener("change", e => {
+  const v = k==="unit" ? e.target.value : parseFloat(e.target.value);
+  if (k!=="unit" && !(v>0)) return;
+  S[k] = v; store.set(k, v); updateUnitLabel();
+});
+const UNIT = { kmh:{f:3.6,l:"km/h",max:200}, mph:{f:2.23694,l:"mph",max:130}, ms:{f:1,l:"m/s",max:60} };
+function updateUnitLabel(){ $("unitLabel").textContent = UNIT[S.unit].l; }
+updateUnitLabel();
+
+/* ---------- Bildpyramide & Bewegungsschätzung ---------- */
+const W0 = 160;
+let H0 = 120;
+const work = document.createElement("canvas");
+const wctx = work.getContext("2d", { willReadFrequently:true });
+
+function gray(img, w, h){
+  const g = new Float32Array(w*h), d = img.data;
+  for (let i=0, p=0; i<g.length; i++, p+=4) g[i] = 0.299*d[p] + 0.587*d[p+1] + 0.114*d[p+2];
+  return g;
+}
+function down(g, w, h){
+  const w2 = w>>1, h2 = h>>1, o = new Float32Array(w2*h2);
+  for (let y=0; y<h2; y++) for (let x=0; x<w2; x++){
+    const i = 2*y*w + 2*x;
+    o[y*w2+x] = (g[i]+g[i+1]+g[i+w]+g[i+w+1])*0.25;
+  }
+  return o;
+}
+function pyramid(g){
+  const L = [{g, w:W0, h:H0}];
+  for (let l=1; l<3; l++){ const p = L[l-1]; L.push({ g:down(p.g,p.w,p.h), w:p.w>>1, h:p.h>>1 }); }
+  return L;
+}
+// Mittelwertfreie SAD: cur(x,y) gegen prev(x-dx, y-dy)
+function sad(prev, cur, w, h, dx, dy, step, margin){
+  const x0 = Math.max(margin, dx+margin), x1 = Math.min(w-margin, w+dx-margin);
+  const y0 = Math.max(margin, dy+margin), y1 = Math.min(h-margin, h+dy-margin);
+  if (x1-x0 < w*0.35 || y1-y0 < h*0.35) return Infinity;
+  let sa=0, sb=0, n=0;
+  for (let y=y0; y<y1; y+=step) for (let x=x0; x<x1; x+=step){ sa += cur[y*w+x]; sb += prev[(y-dy)*w + (x-dx)]; n++; }
+  const off = (sa-sb)/n; let s = 0;
+  for (let y=y0; y<y1; y+=step) for (let x=x0; x<x1; x+=step) s += Math.abs(cur[y*w+x] - prev[(y-dy)*w+(x-dx)] - off);
+  return s/n;
+}
+function estimate(P, C){
+  // grob: volle Suche auf kleinster Ebene
+  const c = C[2], p = P[2], R = 16;
+  let best = Infinity, bx=0, by=0; const all = [];
+  for (let dy=-R; dy<=R; dy++) for (let dx=-R; dx<=R; dx++){
+    const s = sad(p.g, c.g, c.w, c.h, dx, dy, 1, 0);
+    if (s < Infinity) all.push(s);
+    if (s < best){ best=s; bx=dx; by=dy; }
+  }
+  all.sort((a,b)=>a-b);
+  const med = all[all.length>>1] || 1;
+  let conf = Math.max(0, Math.min(1, 1 - best/med));
+  // verfeinern auf Ebene 1 und 0
+  let sx=0, sy=0;
+  for (let l=1; l>=0; l--){
+    bx*=2; by*=2;
+    const cc = C[l], pp = P[l], step = l===0 ? 2 : 1;
+    let b = Infinity, nx=bx, ny=by; const grid = {};
+    for (let dy=-2; dy<=2; dy++) for (let dx=-2; dx<=2; dx++){
+      const s = sad(pp.g, cc.g, cc.w, cc.h, bx+dx, by+dy, step, 0);
+      grid[dx+","+dy] = s;
+      if (s < b){ b=s; nx=bx+dx; ny=by+dy; }
+    }
+    bx=nx; by=ny;
+    if (l===0){ // Subpixel per Parabel
+      const g = (dx,dy) => sad(pp.g, cc.g, cc.w, cc.h, bx+dx, by+dy, step, 0);
+      const c0=b, xl=g(-1,0), xr=g(1,0), yu=g(0,-1), yd=g(0,1);
+      const den1 = xl-2*c0+xr, den2 = yu-2*c0+yd;
+      if (isFinite(den1) && den1>1e-6) sx = Math.max(-.5,Math.min(.5,0.5*(xl-xr)/den1));
+      if (isFinite(den2) && den2>1e-6) sy = Math.max(-.5,Math.min(.5,0.5*(yu-yd)/den2));
+    }
+  }
+  // Struktur im Bild
+  const g0 = C[0].g; let m=0, v=0;
+  for (let i=0;i<g0.length;i+=3) m+=g0[i]; m/= g0.length/3;
+  for (let i=0;i<g0.length;i+=3) v+=(g0[i]-m)**2; const sd = Math.sqrt(v/(g0.length/3));
+  if (sd < 6) conf *= sd/6;
+  return { dx: bx+sx, dy: by+sy, conf };
+}
+
+/* ---------- Geschwindigkeit, Glättung, Statistik ---------- */
+const st = { prev:null, prevT:null, hist:[], v:0, max:0, sumV:0, sumT:0, dist:0, rawHist:[] };
+function metersPerPixel(){
+  const groundWidth = 2 * S.dist * Math.tan((S.fov*Math.PI/180)/2);
+  return groundWidth / W0;
+}
+function processFrame(source, sw, sh, t){
+  const h = Math.max(60, Math.min(214, Math.round(W0*sh/sw) & ~3));
+  if (h !== H0 || work.width !== W0){ H0 = h; work.width = W0; work.height = H0; st.prev = null; }
+  wctx.drawImage(source, 0, 0, sw, sh, 0, 0, W0, H0);
+  const pyr = pyramid(gray(wctx.getImageData(0,0,W0,H0), W0, H0));
+  if (st.prev && st.prevT !== null){
+    const dt = t - st.prevT;
+    if (dt > 0.005 && dt < 0.5){
+      const r = estimate(st.prev, pyr);
+      const px = Math.hypot(r.dx, r.dy);
+      const raw = px * metersPerPixel() / dt;      // m/s ohne Kalibrierfaktor
+      st.lastFlow = r;
+      if (r.conf > 0.25){
+        st.rawHist.push({t, raw});
+        st.hist.push(raw * S.calf);
+        if (st.hist.length > 7) st.hist.shift();
+      }
+      const med = st.hist.length ? [...st.hist].sort((a,b)=>a-b)[st.hist.length>>1] : 0;
+      st.v += (med - st.v) * Math.min(1, dt*4);
+      if (st.v < 0.3) st.v = 0;
+      st.conf = r.conf;
+      st.dist += st.v * dt;
+      if (st.v > 0.5){ st.sumV += st.v*dt; st.sumT += dt; }
+      st.max = Math.max(st.max, st.v);
+      while (st.rawHist.length && t - st.rawHist[0].t > 15) st.rawHist.shift();
+    }
+  }
+  st.prev = pyr; st.prevT = t;
+}
+
+/* ---------- Anzeige ---------- */
+const gctx = $("gauge").getContext("2d");
+const octx = $("overlay").getContext("2d");
+const fmt = (v,d=0) => v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+function drawGauge(val){
+  const u = UNIT[S.unit], c = gctx, W = 560, H = 322, cx = W/2, cy = 290, R = 250;
+  c.clearRect(0,0,W,H);
+  const a0 = Math.PI*1.0, a1 = Math.PI*2.0, frac = Math.max(0, Math.min(1, val/u.max));
+  c.lineCap = "round";
+  c.lineWidth = 16; c.strokeStyle = "#243040";
+  c.beginPath(); c.arc(cx,cy,R-20,a0,a1); c.stroke();
+  c.strokeStyle = "#ffb020";
+  c.beginPath(); c.arc(cx,cy,R-20,a0,a0+(a1-a0)*frac); c.stroke();
+  const ticks = u.max >= 100 ? 20 : 10;
+  c.fillStyle = "#8a9bb0"; c.font = "500 18px 'Barlow Condensed', sans-serif"; c.textAlign="center"; c.textBaseline="middle";
+  for (let s=0; s<=u.max; s+=ticks/2){
+    const a = a0 + (a1-a0)*s/u.max, major = s % ticks === 0;
+    c.strokeStyle = major ? "#8a9bb0" : "#3a4a5e"; c.lineWidth = major?3:2;
+    c.beginPath(); c.moveTo(cx+Math.cos(a)*(R-38), cy+Math.sin(a)*(R-38)); c.lineTo(cx+Math.cos(a)*(R-(major?52:46)), cy+Math.sin(a)*(R-(major?52:46))); c.stroke();
+    if (major) c.fillText(String(s), cx+Math.cos(a)*(R-72), cy+Math.sin(a)*(R-72));
+  }
+}
+function drawOverlay(){
+  const c = octx, W=640, H=480; c.clearRect(0,0,W,H);
+  const f = st.lastFlow; if (!f) return;
+  const k = W / W0 * 4, x = W/2, y = H/2;
+  c.strokeStyle = st.conf>0.25 ? "#3ddc84" : "#ff5a5f"; c.lineWidth = 4; c.lineCap="round";
+  c.beginPath(); c.arc(x,y,6,0,Math.PI*2); c.stroke();
+  const ex = x + f.dx*k, ey = y + f.dy*k;
+  c.beginPath(); c.moveTo(x,y); c.lineTo(ex,ey); c.stroke();
+  const ang = Math.atan2(ey-y, ex-x);
+  if (Math.hypot(ex-x,ey-y) > 8){
+    c.beginPath(); c.moveTo(ex,ey); c.lineTo(ex-14*Math.cos(ang-0.5), ey-14*Math.sin(ang-0.5));
+    c.moveTo(ex,ey); c.lineTo(ex-14*Math.cos(ang+0.5), ey-14*Math.sin(ang+0.5)); c.stroke();
+  }
+}
+let gpsSpeed = null;
+function render(){
+  const u = UNIT[S.unit], v = st.v*u.f;
+  $("speed").textContent = fmt(v, S.unit==="ms"?1:0);
+  $("sMax").textContent = fmt(st.max*u.f);
+  $("sAvg").textContent = fmt(st.sumT>0 ? st.sumV/st.sumT*u.f : 0);
+  $("sDist").textContent = fmt(st.dist/1000, 2);
+  $("sGps").textContent = gpsSpeed===null ? "–" : fmt(gpsSpeed*u.f);
+  const q = Math.round((st.conf||0)*100);
+  $("qbar").style.width = q+"%";
+  $("qbar").style.background = q>50 ? "var(--good)" : q>25 ? "var(--warn)" : "var(--bad)";
+  drawGauge(v); drawOverlay();
+}
+
+/* ---------- Demo-Quelle (simulierte Fahrbahn) ---------- */
+const demo = $("demo"), dctx = demo.getContext("2d");
+const tex = document.createElement("canvas"); tex.width = 1280; tex.height = 480;
+(() => { const t = tex.getContext("2d"); t.fillStyle="#3b3f44"; t.fillRect(0,0,1280,480);
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  for (let i=0;i<9000;i++){ const g = 40+rnd()*120|0; t.fillStyle=`rgb(${g},${g},${g+6})`; t.fillRect(rnd()*1280, rnd()*480, 2+rnd()*9, 2+rnd()*9); }
+  t.fillStyle="#d8d2b0"; for (let x=0;x<1280;x+=320) t.fillRect(x,380,180,26);
+})();
+let demoOn = true, demoOff = 0, demoLast = null, demoStart = performance.now();
+function demoTick(now){
+  if (!demoOn) return;
+  const t = now/1000;
+  if (demoLast !== null){
+    const dt = Math.min(0.1, (now-demoLast)/1000);
+    const vTrue = (50 + 25*Math.sin((now-demoStart)/6000)) / 3.6;   // 25–75 km/h
+    // Demo-Szene: 640 px Breite entsprechen der Bodenbreite aus den Einstellungen
+    const gw = 2*S.dist*Math.tan(S.fov*Math.PI/360);
+    demoOff = (demoOff + vTrue/S.calf * dt * 640/gw) % 1280;
+    dctx.drawImage(tex, -demoOff, 0); dctx.drawImage(tex, 1280-demoOff, 0);
+    processFrame(demo, 640, 480, t);
+    render();
+  }
+  demoLast = now;
+  requestAnimationFrame(demoTick);
+}
+requestAnimationFrame(demoTick);
+
+/* ---------- Kamera ---------- */
+const video = $("video");
+let stream = null, wakeLock = null;
+function msg(t, err){ $("msg").textContent = t; $("msg").classList.toggle("err", !!err); }
+function resetStats(){ Object.assign(st, { prev:null, prevT:null, hist:[], v:0, max:0, sumV:0, sumT:0, dist:0, rawHist:[], lastFlow:null, conf:0 }); render(); }
+
+async function startCam(){
+  if (!navigator.mediaDevices?.getUserMedia){ msg("Dieser Browser gibt keinen Kamerazugriff. Die Seite muss über https:// geöffnet werden.", true); return; }
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:"environment"}, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:60} } });
+  }catch(e){ msg("Kamera nicht verfügbar: " + (e.name==="NotAllowedError" ? "Zugriff wurde abgelehnt. Bitte in den Browser-Einstellungen erlauben." : e.message), true); return; }
+  video.srcObject = stream; await video.play();
+  demoOn = false; demo.hidden = true; resetStats();
+  $("mode").textContent = "Live"; $("mode").className = "pill live";
+  $("hint").textContent = "Kamera auf die Fahrbahn richten";
+  $("btnCam").textContent = "Kamera stoppen";
+  msg("Kamera läuft. Handy ruhig halten, Fahrbahn sollte das Bild füllen.");
+  try{ wakeLock = await navigator.wakeLock?.request("screen"); }catch{}
+  const useVFC = "requestVideoFrameCallback" in video;
+  const loop = (now, meta) => {
+    if (!stream) return;
+    const t = meta?.mediaTime ?? video.currentTime;
+    if (video.videoWidth && t !== st.prevT) processFrame(video, video.videoWidth, video.videoHeight, t);
+    render();
+    useVFC ? video.requestVideoFrameCallback(loop) : requestAnimationFrame(loop);
+  };
+  useVFC ? video.requestVideoFrameCallback(loop) : requestAnimationFrame(loop);
+}
+function stopCam(){
+  stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
+  try{ wakeLock?.release(); }catch{} wakeLock = null;
+  $("btnCam").textContent = "Kamera starten";
+  $("mode").textContent = "Demo"; $("mode").className = "pill demo";
+  $("hint").textContent = "Demo: simulierte Fahrbahn";
+  demo.hidden = false; demoOn = true; demoLast = null; resetStats(); requestAnimationFrame(demoTick);
+  msg("Kamera gestoppt.");
+}
+$("btnCam").addEventListener("click", () => stream ? stopCam() : startCam());
+$("btnReset").addEventListener("click", () => { resetStats(); msg("Max, Schnitt und Strecke zurückgesetzt."); });
+document.addEventListener("visibilitychange", async () => {
+  if (stream && document.visibilityState === "visible"){ try{ wakeLock = await navigator.wakeLock?.request("screen"); }catch{} }
+});
+
+/* ---------- GPS-Vergleich & Kalibrierung ---------- */
+let gpsWatch = null; const gpsHist = [];
+$("btnGps").addEventListener("click", () => {
+  if (gpsWatch !== null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; gpsSpeed=null; $("btnGps").textContent="GPS-Vergleich an"; $("btnCal").disabled=true; render(); return; }
+  if (!navigator.geolocation){ msg("Kein GPS in diesem Browser.", true); return; }
+  gpsWatch = navigator.geolocation.watchPosition(p => {
+    gpsSpeed = (p.coords.speed ?? null);
+    if (gpsSpeed !== null) gpsHist.push({ t:performance.now()/1000, v:gpsSpeed });
+    while (gpsHist.length && performance.now()/1000 - gpsHist[0].t > 15) gpsHist.shift();
+  }, e => msg("GPS-Fehler: " + e.message, true), { enableHighAccuracy:true, maximumAge:0 });
+  $("btnGps").textContent = "GPS-Vergleich aus"; $("btnCal").disabled = false;
+  msg("GPS aktiv. Die GPS-Geschwindigkeit steht oben unter „GPS“.");
+});
+$("btnCal").addEventListener("click", () => {
+  if (!stream){ msg("Erst die Kamera starten, dann während der Fahrt kalibrieren.", true); return; }
+  $("btnCal").disabled = true; let left = 10;
+  const camSum = [], gpsSum = [];
+  const iv = setInterval(() => {
+    const raw = st.hist.length ? st.v / S.calf : null;
+    if (raw && gpsSpeed !== null && gpsSpeed > 3){ camSum.push(raw); gpsSum.push(gpsSpeed); }
+    msg(`Kalibriere … noch ${left} s. Gleichmäßig weiterfahren.`);
+    if (--left < 0){
+      clearInterval(iv); $("btnCal").disabled = false;
+      if (camSum.length < 5){ msg("Kalibrierung fehlgeschlagen: zu wenig Daten. Schneller als 11 km/h fahren und auf gute Bildqualität achten.", true); return; }
+      const f = gpsSum.reduce((a,b)=>a+b,0) / camSum.reduce((a,b)=>a+b,0);
+      if (!(f>0.05 && f<20)){ msg("Kalibrierung verworfen: Werte unplausibel. Montage prüfen.", true); return; }
+      S.calf = f; store.set("calf", f); $("calf").value = f.toFixed(2);
+      msg(`Kalibriert. Neuer Faktor: ${fmt(f,2)}`);
+    }
+  }, 1000);
+});
+
+render();
+
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+})();
+</script>
+</body>
+</html>
