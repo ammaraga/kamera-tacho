@@ -66,7 +66,16 @@ input,select{font:16px var(--f-body);background:var(--bg);color:var(--fg);border
 .msg.err{color:var(--bad)}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
 .note strong{color:var(--fg)}
-@media (prefers-reduced-motion:reduce){.q i{transition:none}}
+.limit{position:absolute;top:0;left:0;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:96px}
+.sign{width:64px;height:64px;border-radius:50%;background:#fff;border:8px solid #d0021b;display:grid;place-items:center;
+  font:700 26px/1 var(--f-digits);color:#111;font-variant-numeric:tabular-nums;box-sizing:border-box}
+.sign.unk{opacity:.5}
+.sign.none{border:3px solid #111;color:transparent;background:linear-gradient(135deg,#fff 44%,#111 44%,#111 56%,#fff 56%)}
+.limit small{font-size:10px;line-height:1.25;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+.gauge.over .speed{color:var(--bad)}
+.gauge.over .sign{animation:pulse .8s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.q i{transition:none}.gauge.over .sign{animation:none}}
 </style>
 </head>
 <body>
@@ -81,6 +90,7 @@ input,select{font:16px var(--f-body);background:var(--bg);color:var(--fg);border
 
   <div class="gauge">
     <canvas id="gauge" width="560" height="322" aria-hidden="true"></canvas>
+    <div class="limit"><div class="sign unk" id="limitSign" role="img">–</div><small><span id="limitInfo"></span><br>© OpenStreetMap</small></div>
     <div class="readout">
       <div class="speed" id="speed" aria-live="polite">0</div>
       <div class="unit" id="unitLabel">km/h</div>
@@ -129,6 +139,7 @@ input,select{font:16px var(--f-body);background:var(--bg);color:var(--fg);border
     </div>
     <p class="note" data-i18n-html="noteMount"><strong>So montieren:</strong> Handy fest an der Seitenscheibe oder hinten an der Stoßstange halten, Rückkamera schräg nach unten auf den Asphalt neben dem Auto gerichtet. Die App verfolgt, wie schnell die Fahrbahn-Struktur durchs Bild wandert (optischer Fluss). Aus Abstand und Bildwinkel wird berechnet, wie viele Meter ein Bildpunkt sind.</p>
     <p class="note" data-i18n-html="noteCal"><strong>Genauer wird es mit Kalibrierung:</strong> GPS-Vergleich einschalten, mit konstant 30–80 km/h fahren und „Mit GPS kalibrieren" drücken. Die App vergleicht 10 Sekunden lang Kamera und GPS und speichert den Faktor.</p>
+    <p class="note" data-i18n-html="noteLimit"></p>
     <p class="note" data-i18n="disclaimer">Schätzwert, kein geeichtes Messgerät. Nur als Beifahrer bedienen.</p>
     <p class="note" data-i18n-html="credit">Icon der Android-App: Foto „Bugatti Chiron Royal Blue“ von MrWalkr, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" style="color:var(--muted)">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_Royal_Blue.jpg" style="color:var(--muted)">Wikimedia Commons</a>, zugeschnitten.</p>
   </details>
@@ -162,7 +173,9 @@ camRunning:"Kamera läuft. Handy ruhig halten, Fahrbahn sollte das Bild füllen.
 errNoGps:"Kein GPS verfügbar.",errGps:"GPS-Fehler: {e}",gpsActive:"GPS aktiv. Die GPS-Geschwindigkeit steht oben unter „GPS“.",
 errCalNoCam:"Erst die Kamera starten, dann während der Fahrt kalibrieren.",calibrating:"Kalibriere … noch {s} s. Gleichmäßig weiterfahren.",
 errCalData:"Kalibrierung fehlgeschlagen: zu wenig Daten. Schneller als 11 km/h fahren und auf gute Bildqualität achten.",
-errCalBad:"Kalibrierung verworfen: Werte unplausibel. Montage prüfen.",calibrated:"Kalibriert. Neuer Faktor: {f}"},
+errCalBad:"Kalibrierung verworfen: Werte unplausibel. Montage prüfen.",limitWait:"Suche Position …",limitOffline:"Keine Verbindung",limitNoGps:"Kein GPS",limitUnknown:"Limit unbekannt",limitNone:"Kein Limit",
+noteLimit:"<strong>Tempolimit:</strong> Die App ermittelt per GPS die Straße und holt das erlaubte Tempo über das Internet aus OpenStreetMap. Fehlt dort ein Eintrag, steht „?“ im Schild. Verkehrsschilder vor Ort haben immer Vorrang.",
+calibrated:"Kalibriert. Neuer Faktor: {f}"},
 bs:{title:"Kamera-brzinomjer",max:"Maks.",avg:"Prosjek",dist:"Udaljenost km",demoHint:"Demo: simulirani kolovoz",liveHint:"Usmjeri kameru na kolovoz",
 quality:"Kvalitet slike (tekstura i jasnoća kretanja)",camStart:"Pokreni kameru",camStop:"Zaustavi kameru",reset:"Resetuj",
 gpsOn:"Uključi GPS poređenje",gpsOff:"Isključi GPS poređenje",calibrate:"Kalibriši pomoću GPS-a",settings:"Postavke i montaža",
@@ -178,7 +191,9 @@ camRunning:"Kamera radi. Drži telefon mirno; kolovoz treba ispuniti sliku.",cam
 errNoGps:"GPS nije dostupan.",errGps:"GPS greška: {e}",gpsActive:"GPS je aktivan. GPS brzina je prikazana gore pod „GPS“.",
 errCalNoCam:"Prvo pokreni kameru, pa kalibriši tokom vožnje.",calibrating:"Kalibracija … još {s} s. Nastavi voziti ravnomjerno.",
 errCalData:"Kalibracija nije uspjela: premalo podataka. Vozi brže od 11 km/h i pazi na dobar kvalitet slike.",
-errCalBad:"Kalibracija odbačena: neuvjerljive vrijednosti. Provjeri montažu.",calibrated:"Kalibrisano. Novi faktor: {f}"},
+errCalBad:"Kalibracija odbačena: neuvjerljive vrijednosti. Provjeri montažu.",limitWait:"Tražim poziciju …",limitOffline:"Nema veze",limitNoGps:"Nema GPS-a",limitUnknown:"Ograničenje nepoznato",limitNone:"Bez ograničenja",
+noteLimit:"<strong>Ograničenje brzine:</strong> Aplikacija preko GPS-a određuje ulicu i preko interneta preuzima dozvoljenu brzinu iz OpenStreetMapa. Ako tamo nema podatka, na znaku stoji „?“. Saobraćajni znakovi na putu uvijek imaju prednost.",
+calibrated:"Kalibrisano. Novi faktor: {f}"},
 en:{title:"Camera Speedometer",max:"Max",avg:"Average",dist:"Distance km",demoHint:"Demo: simulated road",liveHint:"Point the camera at the road",
 quality:"Image quality (texture & clarity of motion)",camStart:"Start camera",camStop:"Stop camera",reset:"Reset",
 gpsOn:"Turn on GPS comparison",gpsOff:"Turn off GPS comparison",calibrate:"Calibrate with GPS",settings:"Settings & mounting",
@@ -194,7 +209,9 @@ camRunning:"Camera running. Hold the phone steady; the road should fill the imag
 errNoGps:"No GPS available.",errGps:"GPS error: {e}",gpsActive:"GPS active. The GPS speed is shown above under “GPS”.",
 errCalNoCam:"Start the camera first, then calibrate while driving.",calibrating:"Calibrating … {s} s left. Keep driving steadily.",
 errCalData:"Calibration failed: not enough data. Drive faster than 11 km/h and make sure the image quality is good.",
-errCalBad:"Calibration discarded: implausible values. Check the mounting.",calibrated:"Calibrated. New factor: {f}"},
+errCalBad:"Calibration discarded: implausible values. Check the mounting.",limitWait:"Finding position …",limitOffline:"No connection",limitNoGps:"No GPS",limitUnknown:"Limit unknown",limitNone:"No limit",
+noteLimit:"<strong>Speed limit:</strong> The app finds your road via GPS and fetches the allowed speed from OpenStreetMap over the internet. If there is no entry, the sign shows “?”. Road signs on site always take precedence.",
+calibrated:"Calibrated. New factor: {f}"},
 fr:{title:"Tachymètre caméra",max:"Max",avg:"Moyenne",dist:"Distance km",demoHint:"Démo : route simulée",liveHint:"Pointez la caméra vers la route",
 quality:"Qualité d’image (texture et netteté du mouvement)",camStart:"Démarrer la caméra",camStop:"Arrêter la caméra",reset:"Réinitialiser",
 gpsOn:"Activer la comparaison GPS",gpsOff:"Désactiver la comparaison GPS",calibrate:"Calibrer avec le GPS",settings:"Réglages et fixation",
@@ -210,7 +227,9 @@ camRunning:"Caméra active. Tenez le téléphone immobile ; la route doit rempli
 errNoGps:"GPS non disponible.",errGps:"Erreur GPS : {e}",gpsActive:"GPS actif. La vitesse GPS s’affiche en haut sous « GPS ».",
 errCalNoCam:"Démarrez d’abord la caméra, puis calibrez en roulant.",calibrating:"Calibration … encore {s} s. Continuez à rouler régulièrement.",
 errCalData:"Échec de la calibration : pas assez de données. Roulez à plus de 11 km/h et veillez à une bonne qualité d’image.",
-errCalBad:"Calibration rejetée : valeurs invraisemblables. Vérifiez la fixation.",calibrated:"Calibré. Nouveau facteur : {f}"},
+errCalBad:"Calibration rejetée : valeurs invraisemblables. Vérifiez la fixation.",limitWait:"Recherche de la position …",limitOffline:"Pas de connexion",limitNoGps:"Pas de GPS",limitUnknown:"Limite inconnue",limitNone:"Pas de limite",
+noteLimit:"<strong>Limitation de vitesse :</strong> l’app identifie la route par GPS et récupère la vitesse autorisée sur Internet depuis OpenStreetMap. En l’absence de donnée, le panneau affiche « ? ». La signalisation sur place prime toujours.",
+calibrated:"Calibré. Nouveau facteur : {f}"},
 es:{title:"Velocímetro de cámara",max:"Máx.",avg:"Media",dist:"Distancia km",demoHint:"Demo: calzada simulada",liveHint:"Apunta la cámara a la calzada",
 quality:"Calidad de imagen (textura y claridad del movimiento)",camStart:"Iniciar cámara",camStop:"Detener cámara",reset:"Restablecer",
 gpsOn:"Activar comparación GPS",gpsOff:"Desactivar comparación GPS",calibrate:"Calibrar con GPS",settings:"Ajustes y montaje",
@@ -226,7 +245,9 @@ camRunning:"Cámara en marcha. Mantén el móvil quieto; la calzada debe llenar 
 errNoGps:"GPS no disponible.",errGps:"Error de GPS: {e}",gpsActive:"GPS activo. La velocidad GPS aparece arriba en «GPS».",
 errCalNoCam:"Primero inicia la cámara y luego calibra mientras conduces.",calibrating:"Calibrando … quedan {s} s. Sigue conduciendo de forma constante.",
 errCalData:"Calibración fallida: datos insuficientes. Conduce a más de 11 km/h y asegúrate de que la calidad de imagen sea buena.",
-errCalBad:"Calibración descartada: valores no plausibles. Revisa el montaje.",calibrated:"Calibrado. Nuevo factor: {f}"},
+errCalBad:"Calibración descartada: valores no plausibles. Revisa el montaje.",limitWait:"Buscando posición …",limitOffline:"Sin conexión",limitNoGps:"Sin GPS",limitUnknown:"Límite desconocido",limitNone:"Sin límite",
+noteLimit:"<strong>Límite de velocidad:</strong> la app identifica la vía por GPS y obtiene la velocidad permitida de OpenStreetMap a través de internet. Si no hay dato, la señal muestra «?». Las señales de tráfico in situ siempre tienen prioridad.",
+calibrated:"Calibrado. Nuevo factor: {f}"},
 it:{title:"Tachimetro a fotocamera",max:"Max",avg:"Media",dist:"Distanza km",demoHint:"Demo: strada simulata",liveHint:"Punta la fotocamera sulla strada",
 quality:"Qualità immagine (texture e nitidezza del movimento)",camStart:"Avvia fotocamera",camStop:"Ferma fotocamera",reset:"Azzera",
 gpsOn:"Attiva confronto GPS",gpsOff:"Disattiva confronto GPS",calibrate:"Calibra con GPS",settings:"Impostazioni e montaggio",
@@ -242,7 +263,9 @@ camRunning:"Fotocamera attiva. Tieni fermo il telefono; la strada deve riempire 
 errNoGps:"GPS non disponibile.",errGps:"Errore GPS: {e}",gpsActive:"GPS attivo. La velocità GPS è mostrata in alto sotto «GPS».",
 errCalNoCam:"Avvia prima la fotocamera, poi calibra durante la guida.",calibrating:"Calibrazione … ancora {s} s. Continua a guidare in modo costante.",
 errCalData:"Calibrazione non riuscita: dati insufficienti. Guida a più di 11 km/h e assicurati che la qualità dell’immagine sia buona.",
-errCalBad:"Calibrazione scartata: valori non plausibili. Controlla il montaggio.",calibrated:"Calibrato. Nuovo fattore: {f}"},
+errCalBad:"Calibrazione scartata: valori non plausibili. Controlla il montaggio.",limitWait:"Ricerca posizione …",limitOffline:"Nessuna connessione",limitNoGps:"Nessun GPS",limitUnknown:"Limite sconosciuto",limitNone:"Nessun limite",
+noteLimit:"<strong>Limite di velocità:</strong> l’app individua la strada tramite GPS e scarica da internet la velocità consentita da OpenStreetMap. Se manca il dato, il cartello mostra «?». La segnaletica stradale sul posto ha sempre la precedenza.",
+calibrated:"Calibrato. Nuovo fattore: {f}"},
 tr:{title:"Kamera Hız Göstergesi",max:"Maks.",avg:"Ortalama",dist:"Mesafe km",demoHint:"Demo: simüle edilmiş yol",liveHint:"Kamerayı yola doğrultun",
 quality:"Görüntü kalitesi (doku ve hareketin netliği)",camStart:"Kamerayı başlat",camStop:"Kamerayı durdur",reset:"Sıfırla",
 gpsOn:"GPS karşılaştırmasını aç",gpsOff:"GPS karşılaştırmasını kapat",calibrate:"GPS ile kalibre et",settings:"Ayarlar ve montaj",
@@ -258,7 +281,9 @@ camRunning:"Kamera çalışıyor. Telefonu sabit tutun; yol görüntüyü doldur
 errNoGps:"GPS kullanılamıyor.",errGps:"GPS hatası: {e}",gpsActive:"GPS etkin. GPS hızı yukarıda “GPS” altında gösterilir.",
 errCalNoCam:"Önce kamerayı başlatın, ardından sürüş sırasında kalibre edin.",calibrating:"Kalibre ediliyor … {s} sn kaldı. Sabit hızla sürmeye devam edin.",
 errCalData:"Kalibrasyon başarısız: yetersiz veri. 11 km/s’ten hızlı sürün ve görüntü kalitesinin iyi olduğundan emin olun.",
-errCalBad:"Kalibrasyon reddedildi: değerler mantıksız. Montajı kontrol edin.",calibrated:"Kalibre edildi. Yeni faktör: {f}"},
+errCalBad:"Kalibrasyon reddedildi: değerler mantıksız. Montajı kontrol edin.",limitWait:"Konum aranıyor …",limitOffline:"Bağlantı yok",limitNoGps:"GPS yok",limitUnknown:"Limit bilinmiyor",limitNone:"Limit yok",
+noteLimit:"<strong>Hız limiti:</strong> Uygulama GPS ile yolu belirler ve izin verilen hızı internet üzerinden OpenStreetMap’ten alır. Kayıt yoksa tabelada “?” görünür. Yoldaki trafik işaretleri her zaman önceliklidir.",
+calibrated:"Kalibre edildi. Yeni faktör: {f}"},
 pl:{title:"Kamera-prędkościomierz",max:"Maks.",avg:"Średnia",dist:"Dystans km",demoHint:"Demo: symulowana jezdnia",liveHint:"Skieruj kamerę na jezdnię",
 quality:"Jakość obrazu (faktura i wyrazistość ruchu)",camStart:"Uruchom kamerę",camStop:"Zatrzymaj kamerę",reset:"Resetuj",
 gpsOn:"Włącz porównanie GPS",gpsOff:"Wyłącz porównanie GPS",calibrate:"Kalibruj z GPS",settings:"Ustawienia i montaż",
@@ -274,7 +299,9 @@ camRunning:"Kamera działa. Trzymaj telefon nieruchomo; jezdnia powinna wypełni
 errNoGps:"GPS niedostępny.",errGps:"Błąd GPS: {e}",gpsActive:"GPS aktywny. Prędkość GPS jest wyświetlana u góry w polu „GPS”.",
 errCalNoCam:"Najpierw uruchom kamerę, a potem kalibruj podczas jazdy.",calibrating:"Kalibracja … jeszcze {s} s. Jedź dalej równym tempem.",
 errCalData:"Kalibracja nieudana: za mało danych. Jedź szybciej niż 11 km/h i zadbaj o dobrą jakość obrazu.",
-errCalBad:"Kalibracja odrzucona: nieprawdopodobne wartości. Sprawdź montaż.",calibrated:"Skalibrowano. Nowy współczynnik: {f}"}
+errCalBad:"Kalibracja odrzucona: nieprawdopodobne wartości. Sprawdź montaż.",limitWait:"Szukam pozycji …",limitOffline:"Brak połączenia",limitNoGps:"Brak GPS",limitUnknown:"Limit nieznany",limitNone:"Bez limitu",
+noteLimit:"<strong>Ograniczenie prędkości:</strong> aplikacja ustala drogę przez GPS i pobiera z internetu dozwoloną prędkość z OpenStreetMap. Jeśli brak wpisu, na znaku widnieje „?”. Znaki drogowe na miejscu mają zawsze pierwszeństwo.",
+calibrated:"Skalibrowano. Nowy współczynnik: {f}"}
 };
 const LINKS = {
   cc: '<a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:var(--muted)">CC BY-SA 4.0</a>',
@@ -469,6 +496,134 @@ function drawOverlay(){
     c.moveTo(ex,ey); c.lineTo(ex-14*Math.cos(ang+0.5), ey-14*Math.sin(ang+0.5)); c.stroke();
   }
 }
+/* ---------- Tempolimit aus OpenStreetMap ---------- */
+const LIM = { kmh:null, none:false, status:"limitWait", road:"", lastLat:null, lastLon:null, lastT:0, busy:false };
+// Gesetzliche Standardwerte für implizite OSM-Angaben wie "DE:rural" (km/h, null = kein Limit)
+const RURAL = {de:100,at:100,ch:80,ba:80,hr:90,rs:80,si:90,fr:80,it:90,es:90,pl:90,tr:90,nl:80,cz:90,sk:90,hu:90,gb:96,dk:80,se:70,no:80};
+const MOTORWAY = {de:null,at:130,ch:120,ba:130,hr:130,rs:130,si:130,fr:130,it:130,es:120,pl:140,tr:120,nl:100,cz:130,sk:130,hu:130,gb:112,dk:130,se:110,no:110};
+function parseMaxspeed(raw){
+  if (!raw) return null;
+  const v = String(raw).trim().toLowerCase();
+  if (v === "none") return {none:true};
+  if (v === "walk" || v.includes("living_street")) return {kmh:7};
+  let m = v.match(/^(\d+(?:\.\d+)?)\s*(mph|knots)?$/);
+  if (m) return {kmh: Math.round(parseFloat(m[1]) * (m[2]==="mph" ? 1.609 : m[2]==="knots" ? 1.852 : 1))};
+  m = v.match(/^([a-z]{2}):(.+)$/);
+  if (!m) return null;
+  const cc = m[1], kind = m[2];
+  const zone = kind.match(/(\d+)/);
+  if (zone) return {kmh: parseInt(zone[1], 10)};
+  if (kind === "urban") return {kmh:50};
+  if (kind === "rural" && cc in RURAL) return {kmh:RURAL[cc]};
+  if (kind === "motorway" && cc in MOTORWAY) return MOTORWAY[cc] === null ? {none:true} : {kmh:MOTORWAY[cc]};
+  if (kind === "bicycle_road") return {kmh:30};
+  return null;
+}
+function metersBetween(aLat, aLon, bLat, bLon){
+  const k = Math.PI/180, x = (bLon-aLon)*k*Math.cos((aLat+bLat)/2*k), y = (bLat-aLat)*k;
+  return Math.hypot(x, y) * 6371000;
+}
+function distToWay(lat, lon, geom){
+  const k = Math.PI/180, cx = Math.cos(lat*k) * 6371000 * k, cy = 6371000 * k;
+  let best = Infinity;
+  for (let i=0; i+1<geom.length; i++){
+    const ax=(geom[i].lon-lon)*cx, ay=(geom[i].lat-lat)*cy, bx=(geom[i+1].lon-lon)*cx, by=(geom[i+1].lat-lat)*cy;
+    const dx=bx-ax, dy=by-ay, L=dx*dx+dy*dy;
+    const t = L>0 ? Math.max(0, Math.min(1, -(ax*dx+ay*dy)/L)) : 0;
+    best = Math.min(best, Math.hypot(ax+t*dx, ay+t*dy));
+  }
+  return best;
+}
+// Öffentliche Overpass-Server; der zuletzt funktionierende wird zuerst gefragt
+const OVERPASS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter"
+];
+let overpassFirst = 0;
+async function fetchWays(lat, lon){
+  const q = `[out:json][timeout:10];way(around:35,${lat.toFixed(6)},${lon.toFixed(6)})[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|road|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"];out tags geom;`;
+  for (let n = 0; n < OVERPASS.length; n++){
+    const idx = (overpassFirst + n) % OVERPASS.length;
+    try{
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch(OVERPASS[idx], { method:"POST", body:"data="+encodeURIComponent(q),
+        headers:{"Content-Type":"application/x-www-form-urlencoded"}, signal:ctl.signal });
+      clearTimeout(timer);
+      if (!r.ok) continue;
+      const j = JSON.parse(await r.text());             // Fehlerseiten sind kein JSON
+      if (!Array.isArray(j.elements) || /error/i.test(j.remark || "")) continue;
+      overpassFirst = idx;
+      return j.elements;
+    }catch{}
+  }
+  throw new Error("offline");
+}
+function limitFromTags(t){
+  const fwd = t["maxspeed:forward"], bwd = t["maxspeed:backward"];
+  return parseMaxspeed(t.maxspeed) || parseMaxspeed(fwd && fwd === bwd ? fwd : null)
+      || parseMaxspeed(t["zone:maxspeed"]) || parseMaxspeed(t["maxspeed:type"]) || parseMaxspeed(t["source:maxspeed"]);
+}
+// Hauptquelle: Nominatim liefert die nächste Straße samt Zusatzangaben (schnell, ein Treffer)
+async function viaNominatim(lat, lon){
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 8000);
+  try{
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=17&extratags=1&lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}`,
+      { signal: ctl.signal });
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (d.category !== "highway" || d.osm_type !== "way") return null;
+    return { road: d.name || "", tags: d.extratags || {} };
+  }catch{ return null; } finally { clearTimeout(timer); }
+}
+// Reserve: Overpass, nächstgelegene Straße selbst bestimmen
+async function viaOverpass(lat, lon){
+  const ways = (await fetchWays(lat, lon)).filter(w => w.geometry && w.geometry.length > 1);
+  let best = null, bestD = Infinity;
+  for (const w of ways){
+    const d = distToWay(lat, lon, w.geometry) + (w.tags.highway === "service" ? 15 : 0);
+    if (d < bestD){ bestD = d; best = w; }
+  }
+  return best ? { road: best.tags.name || best.tags.ref || "", tags: best.tags } : { road: "", tags: {} };
+}
+async function updateLimit(lat, lon){
+  LIM.busy = true; LIM.lastLat = lat; LIM.lastLon = lon; LIM.lastT = Date.now();
+  try{
+    const hit = (await viaNominatim(lat, lon)) || (await viaOverpass(lat, lon));
+    const r = limitFromTags(hit.tags);
+    LIM.road = hit.road;
+    LIM.none = !!(r && r.none); LIM.kmh = r && r.kmh ? r.kmh : null;
+    LIM.status = r ? "ok" : "limitUnknown";
+  }catch{ LIM.status = "limitOffline"; LIM.kmh = null; LIM.none = false; LIM.road = ""; }
+  LIM.busy = false;
+  render();
+}
+function onLimitPosition(p){
+  const {latitude:lat, longitude:lon, accuracy} = p.coords;
+  if (accuracy > 80 || LIM.busy) return;
+  const moved = LIM.lastLat === null ? Infinity : metersBetween(LIM.lastLat, LIM.lastLon, lat, lon);
+  const age = Date.now() - LIM.lastT;
+  if (age < 8000) return;                                   // höchstens alle 8 s fragen
+  if (moved > 40 || age > 60000 || LIM.status === "limitOffline") updateLimit(lat, lon);
+}
+function startLimitWatch(){
+  if (!navigator.geolocation){ LIM.status = "limitNoGps"; render(); return; }
+  navigator.geolocation.watchPosition(onLimitPosition, () => { LIM.status = "limitNoGps"; render(); },
+    { enableHighAccuracy:true, maximumAge:5000 });
+}
+function renderLimit(){
+  const sign = $("limitSign"), info = $("limitInfo");
+  sign.classList.toggle("none", LIM.none);
+  sign.classList.toggle("unk", !LIM.none && LIM.kmh === null);
+  let txt = "–";
+  if (LIM.kmh !== null) txt = String(S.unit === "mph" ? Math.round(LIM.kmh/1.609) : LIM.kmh);
+  else if (LIM.status === "limitUnknown") txt = "?";
+  sign.textContent = LIM.none ? "" : txt;
+  sign.setAttribute("aria-label", LIM.none ? T("limitNone") : txt);
+  info.textContent = LIM.status === "ok" ? (LIM.none ? T("limitNone") : LIM.road) : T(LIM.status);
+  $("speed").closest(".gauge").classList.toggle("over", LIM.kmh !== null && st.v*3.6 > LIM.kmh + 3);
+}
 let gpsSpeed = null;
 function render(){
   const u = UNIT[S.unit], v = st.v*u.f;
@@ -480,7 +635,7 @@ function render(){
   const q = Math.round((st.conf||0)*100);
   $("qbar").style.width = q+"%";
   $("qbar").style.background = q>50 ? "var(--good)" : q>25 ? "var(--warn)" : "var(--bad)";
-  drawGauge(v); drawOverlay();
+  drawGauge(v); drawOverlay(); renderLimit();
 }
 
 /* ---------- Demo-Quelle (simulierte Fahrbahn) ---------- */
@@ -589,6 +744,7 @@ $("btnCal").addEventListener("click", () => {
 });
 
 applyLang();
+startLimitWatch();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
