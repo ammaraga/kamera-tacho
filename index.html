@@ -144,8 +144,8 @@ const store = {
 };
 
 /* ---------- Sprachen ---------- */
-const LANGS = { de:"Deutsch", en:"English", fr:"Français", es:"Español", it:"Italiano", tr:"Türkçe", pl:"Polski" };
-const LOCALE = { de:"de-DE", en:"en-GB", fr:"fr-FR", es:"es-ES", it:"it-IT", tr:"tr-TR", pl:"pl-PL" };
+const LANGS = { de:"Deutsch", bs:"Bosanski", en:"English", fr:"Français", es:"Español", it:"Italiano", tr:"Türkçe", pl:"Polski" };
+const LOCALE = { de:"de-DE", bs:["bs-BA","hr-HR"], en:"en-GB", fr:"fr-FR", es:"es-ES", it:"it-IT", tr:"tr-TR", pl:"pl-PL" };
 const I18N = {
 de:{title:"Kamera-Tacho",max:"Max",avg:"Schnitt",dist:"Strecke km",demoHint:"Demo: simulierte Fahrbahn",liveHint:"Kamera auf die Fahrbahn richten",
 quality:"Bildqualität (Struktur & Eindeutigkeit der Bewegung)",camStart:"Kamera starten",camStop:"Kamera stoppen",reset:"Zurücksetzen",
@@ -163,6 +163,22 @@ errNoGps:"Kein GPS verfügbar.",errGps:"GPS-Fehler: {e}",gpsActive:"GPS aktiv. D
 errCalNoCam:"Erst die Kamera starten, dann während der Fahrt kalibrieren.",calibrating:"Kalibriere … noch {s} s. Gleichmäßig weiterfahren.",
 errCalData:"Kalibrierung fehlgeschlagen: zu wenig Daten. Schneller als 11 km/h fahren und auf gute Bildqualität achten.",
 errCalBad:"Kalibrierung verworfen: Werte unplausibel. Montage prüfen.",calibrated:"Kalibriert. Neuer Faktor: {f}"},
+bs:{title:"Kamera-brzinomjer",max:"Maks.",avg:"Prosjek",dist:"Udaljenost km",demoHint:"Demo: simulirani kolovoz",liveHint:"Usmjeri kameru na kolovoz",
+quality:"Kvalitet slike (tekstura i jasnoća kretanja)",camStart:"Pokreni kameru",camStop:"Zaustavi kameru",reset:"Resetuj",
+gpsOn:"Uključi GPS poređenje",gpsOff:"Isključi GPS poređenje",calibrate:"Kalibriši pomoću GPS-a",settings:"Postavke i montaža",
+distLabel:"Udaljenost kamera → kolovoz (m)",fovLabel:"Horizontalni ugao snimanja (°)",unitLabel:"Jedinica",calfLabel:"Faktor kalibracije",
+noteMount:"<strong>Montaža:</strong> Čvrsto drži telefon uz bočno staklo ili na zadnjem braniku, sa zadnjom kamerom ukoso usmjerenom prema asfaltu pored auta. Aplikacija prati koliko brzo se tekstura kolovoza kreće kroz sliku (optički tok). Iz udaljenosti i ugla snimanja izračunava koliko metara odgovara jednom pikselu.",
+noteCal:"<strong>Kalibracija povećava tačnost:</strong> Uključi GPS poređenje, vozi konstantnom brzinom od 30–80 km/h i dodirni „Kalibriši pomoću GPS-a“. Aplikacija 10 sekundi poredi kameru i GPS i sprema faktor.",
+disclaimer:"Procijenjena vrijednost, nije baždareni mjerni uređaj. Koristiti samo kao suvozač.",
+credit:"Ikona Android aplikacije: fotografija „Bugatti Chiron Royal Blue“ autora MrWalkr, {cc}, preko {wm}, izrezana.",
+demo:"Demo",live:"Uživo",
+errNoCam:"Ovaj preglednik ne dozvoljava pristup kameri. Otvori stranicu preko https://.",errCam:"Kamera nije dostupna: {e}",
+errCamDenied:"Kamera nije dostupna: pristup je odbijen. Dozvoli ga u postavkama.",
+camRunning:"Kamera radi. Drži telefon mirno; kolovoz treba ispuniti sliku.",camStopped:"Kamera zaustavljena.",resetDone:"Maks., prosjek i udaljenost resetovani.",
+errNoGps:"GPS nije dostupan.",errGps:"GPS greška: {e}",gpsActive:"GPS je aktivan. GPS brzina je prikazana gore pod „GPS“.",
+errCalNoCam:"Prvo pokreni kameru, pa kalibriši tokom vožnje.",calibrating:"Kalibracija … još {s} s. Nastavi voziti ravnomjerno.",
+errCalData:"Kalibracija nije uspjela: premalo podataka. Vozi brže od 11 km/h i pazi na dobar kvalitet slike.",
+errCalBad:"Kalibracija odbačena: neuvjerljive vrijednosti. Provjeri montažu.",calibrated:"Kalibrisano. Novi faktor: {f}"},
 en:{title:"Camera Speedometer",max:"Max",avg:"Average",dist:"Distance km",demoHint:"Demo: simulated road",liveHint:"Point the camera at the road",
 quality:"Image quality (texture & clarity of motion)",camStart:"Start camera",camStop:"Stop camera",reset:"Reset",
 gpsOn:"Turn on GPS comparison",gpsOff:"Turn off GPS comparison",calibrate:"Calibrate with GPS",settings:"Settings & mounting",
