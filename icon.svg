@@ -1,53 +1,90 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0d3a8c"/>
-      <stop offset="1" stop-color="#05122e"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a1c3f"/>
+      <stop offset="1" stop-color="#03070f"/>
     </linearGradient>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3f7be0"/>
-      <stop offset="0.55" stop-color="#1747a8"/>
-      <stop offset="1" stop-color="#0a1f4d"/>
+    <radialGradient id="glow" cx="0.5" cy="0.68" r="0.55">
+      <stop offset="0" stop-color="#2f6fe0" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#2f6fe0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fa8ff"/>
+      <stop offset="0.45" stop-color="#2563d8"/>
+      <stop offset="1" stop-color="#0d2f7a"/>
     </linearGradient>
-    <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="carbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a5585"/>
+      <stop offset="0.5" stop-color="#16264a"/>
+      <stop offset="1" stop-color="#060b16"/>
+    </linearGradient>
+    <linearGradient id="cline" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#9fb0c8"/>
+      <stop offset="1" stop-color="#a9c8ff"/>
     </linearGradient>
     <radialGradient id="rim" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#d9e2ee"/>
-      <stop offset="0.7" stop-color="#7d8ba0"/>
-      <stop offset="1" stop-color="#3a4556"/>
+      <stop offset="0" stop-color="#e6ecf5"/>
+      <stop offset="0.75" stop-color="#8592a8"/>
+      <stop offset="1" stop-color="#2c3444"/>
     </radialGradient>
+    <clipPath id="body">
+      <path id="bodyPath" d="M40 338 L36 302 C38 286 52 276 80 272 C130 266 170 262 200 250 C228 232 262 222 300 224 C330 226 350 238 370 254 C395 272 430 280 462 290 C480 296 490 310 490 326 L488 348 Q486 358 474 358 L446 358 A52 52 0 0 0 342 358 L196 358 A54 54 0 0 0 88 358 L52 358 Q40 356 40 338 Z"/>
+    </clipPath>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <!-- Tacho-Bogen im Hintergrund -->
-  <path d="M96 215 A160 160 0 0 1 416 215" fill="none" stroke="#ffb020" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
-  <path d="M256 215 L328 128" stroke="#ffb020" stroke-width="8" stroke-linecap="round"/>
-  <circle cx="256" cy="215" r="10" fill="#ffb020"/>
-  <!-- Geschwindigkeitslinien -->
-  <g stroke="#8fb4ff" stroke-linecap="round" opacity="0.55">
-    <line x1="4" y1="280" x2="30" y2="280" stroke-width="6"/>
-    <line x1="0" y1="306" x2="34" y2="306" stroke-width="6"/>
-    <line x1="6" y1="332" x2="32" y2="332" stroke-width="6"/>
+
+  <g id="bg">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <rect width="512" height="512" fill="url(#glow)"/>
+    <path d="M0 356 H512" stroke="#2f6fe0" stroke-opacity="0.35" stroke-width="2"/>
   </g>
-  <!-- Schatten -->
-  <ellipse cx="262" cy="398" rx="225" ry="13" fill="#000" opacity="0.45"/>
-  <!-- Karosserie -->
-  <path d="M44 340 L42 312 C44 296 60 290 90 286 C140 280 175 276 205 262 C235 244 265 236 300 238 C330 240 352 252 372 268 C400 286 440 290 466 298 C482 304 488 316 486 332 L484 350 Q482 356 474 356 L438 356 A50 50 0 0 0 338 356 L186 356 A50 50 0 0 0 86 356 L56 356 Q44 354 44 340 Z" fill="url(#body)"/>
-  <!-- Fenster -->
-  <path d="M222 262 C248 248 272 244 300 245 C325 246 342 254 358 266 L224 268 Z" fill="#0a1426" stroke="#9fb0c8" stroke-width="3"/>
-  <!-- geschwungene Seitenlinie (C-Linie) -->
-  <path d="M238 258 C198 268 182 300 196 326 C204 340 222 348 248 350" fill="none" stroke="url(#chrome)" stroke-width="10" stroke-linecap="round"/>
-  <!-- Lichter -->
-  <path d="M452 300 L480 310" stroke="#e8f4ff" stroke-width="7" stroke-linecap="round"/>
-  <path d="M46 304 L78 297" stroke="#ff3b3b" stroke-width="7" stroke-linecap="round"/>
-  <!-- Räder -->
-  <g>
-    <circle cx="136" cy="356" r="44" fill="#0b0f14"/>
-    <circle cx="136" cy="356" r="30" fill="url(#rim)"/>
-    <circle cx="136" cy="356" r="8" fill="#1a2230"/>
-    <circle cx="388" cy="356" r="44" fill="#0b0f14"/>
-    <circle cx="388" cy="356" r="30" fill="url(#rim)"/>
-    <circle cx="388" cy="356" r="8" fill="#1a2230"/>
+
+  <g id="car" transform="translate(0,-48)">
+    <ellipse cx="262" cy="406" rx="232" ry="12" fill="#000" opacity="0.6"/>
+    <!-- Grundlack: französisches Blau -->
+    <use href="#bodyPath" fill="url(#blue)"/>
+    <!-- vorderer Teil in Carbon-Dunkelblau, begrenzt durch die C-Linie -->
+    <path clip-path="url(#body)" fill="url(#carbon)"
+      d="M252 236 C204 250 186 300 204 332 C214 348 236 356 264 357 L500 357 L500 190 L252 190 Z"/>
+    <!-- Dachfinne -->
+    <path d="M296 225 C250 228 200 246 150 263" fill="none" stroke="#0d2f7a" stroke-width="5" stroke-linecap="round"/>
+    <!-- Seitenfenster (Tropfenform) -->
+    <path d="M232 252 C256 237 280 231 302 232 C326 233 344 244 360 257 L238 260 Z" fill="#050a14" stroke="#8fb0e8" stroke-width="2.5"/>
+    <!-- C-Linie -->
+    <path d="M252 236 C204 250 186 300 204 332 C214 348 236 356 264 357" fill="none" stroke="url(#cline)" stroke-width="9" stroke-linecap="round"/>
+    <!-- Lufteinlass hinter der C-Linie -->
+    <path d="M214 300 C212 318 222 334 240 342" fill="none" stroke="#03070f" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+    <!-- Scheinwerfer (vier LED-Punkte) und Rücklicht -->
+    <g fill="#eaf4ff">
+      <circle cx="452" cy="293" r="3.5"/><circle cx="461" cy="296" r="3.5"/>
+      <circle cx="470" cy="299" r="3.5"/><circle cx="479" cy="302" r="3.5"/>
+    </g>
+    <path d="M38 292 L38 316" stroke="#ff2a2a" stroke-width="6" stroke-linecap="round"/>
+    <!-- Seitenschweller -->
+    <path d="M196 356 L342 356" stroke="#03070f" stroke-width="5"/>
+    <!-- Räder -->
+    <g id="wheel1">
+      <circle cx="142" cy="358" r="46" fill="#06090f"/>
+      <circle cx="142" cy="358" r="33" fill="url(#rim)"/>
+      <g stroke="#3a4558" stroke-width="4" stroke-linecap="round">
+        <line x1="142" y1="328" x2="142" y2="388"/>
+        <line x1="112" y1="358" x2="172" y2="358"/>
+        <line x1="121" y1="337" x2="163" y2="379"/>
+        <line x1="163" y1="337" x2="121" y2="379"/>
+      </g>
+      <circle cx="142" cy="358" r="8" fill="#1a2230"/>
+      <path d="M122 330 A34 34 0 0 1 162 330" stroke="#2563d8" stroke-width="5" fill="none"/>
+    </g>
+    <g id="wheel2">
+      <circle cx="394" cy="358" r="46" fill="#06090f"/>
+      <circle cx="394" cy="358" r="33" fill="url(#rim)"/>
+      <g stroke="#3a4558" stroke-width="4" stroke-linecap="round">
+        <line x1="394" y1="328" x2="394" y2="388"/>
+        <line x1="364" y1="358" x2="424" y2="358"/>
+        <line x1="373" y1="337" x2="415" y2="379"/>
+        <line x1="415" y1="337" x2="373" y2="379"/>
+      </g>
+      <circle cx="394" cy="358" r="8" fill="#1a2230"/>
+      <path d="M374 330 A34 34 0 0 1 414 330" stroke="#2563d8" stroke-width="5" fill="none"/>
+    </g>
   </g>
 </svg>

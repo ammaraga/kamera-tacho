@@ -1,5 +1,5 @@
 // Speichert die App-Dateien, damit der Tacho auch ohne Netz startet.
-const CACHE = "kamera-tacho-v1";
+const CACHE = "kamera-tacho-v2";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png", "icon-180.png"];
 
 self.addEventListener("install", e => {
