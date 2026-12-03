@@ -30,8 +30,10 @@ html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-b
 main{max-width:560px;margin:0 auto;padding-block:max(12px,env(safe-area-inset-top)) 32px;
   padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));
   display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 h1{font:700 22px var(--f-digits);letter-spacing:.06em;text-transform:uppercase;margin:0}
+.hdr-r{display:flex;align-items:center;gap:8px}
+#lang{font:600 13px var(--f-body);padding:5px 6px;border-radius:6px}
 .pill{font:600 11px var(--f-body);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .pill.live{color:var(--good);border-color:var(--good)}
 .pill.demo{color:var(--accent);border-color:var(--accent)}
@@ -70,8 +72,11 @@ input,select{font:16px var(--f-body);background:var(--bg);color:var(--fg);border
 <body>
 <main>
   <header>
-    <h1>Kamera-Tacho</h1>
-    <span id="mode" class="pill demo">Demo</span>
+    <h1 data-i18n="title">Kamera-Tacho</h1>
+    <div class="hdr-r">
+      <select id="lang" aria-label="Sprache / Language"></select>
+      <span id="mode" class="pill demo">Demo</span>
+    </div>
   </header>
 
   <div class="gauge">
@@ -83,9 +88,9 @@ input,select{font:16px var(--f-body);background:var(--bg);color:var(--fg);border
   </div>
 
   <div class="stats">
-    <div class="stat"><b id="sMax">0</b><span>Max</span></div>
-    <div class="stat"><b id="sAvg">0</b><span>Schnitt</span></div>
-    <div class="stat"><b id="sDist">0,00</b><span>Strecke km</span></div>
+    <div class="stat"><b id="sMax">0</b><span data-i18n="max">Max</span></div>
+    <div class="stat"><b id="sAvg">0</b><span data-i18n="avg">Schnitt</span></div>
+    <div class="stat"><b id="sDist">0,00</b><span data-i18n="dist">Strecke km</span></div>
     <div class="stat"><b id="sGps">–</b><span>GPS</span></div>
   </div>
 
@@ -96,36 +101,36 @@ input,select{font:16px var(--f-body);background:var(--bg);color:var(--fg);border
     <span class="hint" id="hint">Demo: simulierte Fahrbahn</span>
   </div>
   <div>
-    <div class="note">Bildqualität (Struktur &amp; Eindeutigkeit der Bewegung)</div>
+    <div class="note" data-i18n="quality">Bildqualität (Struktur &amp; Eindeutigkeit der Bewegung)</div>
     <div class="q"><i id="qbar"></i></div>
   </div>
 
   <div class="row">
     <button class="primary" id="btnCam">Kamera starten</button>
-    <button id="btnReset">Zurücksetzen</button>
+    <button id="btnReset" data-i18n="reset">Zurücksetzen</button>
   </div>
   <div class="row">
     <button id="btnGps">GPS-Vergleich an</button>
-    <button id="btnCal" disabled>Mit GPS kalibrieren</button>
+    <button id="btnCal" disabled data-i18n="calibrate">Mit GPS kalibrieren</button>
   </div>
   <div class="msg" id="msg"></div>
 
   <details>
-    <summary>Einstellungen &amp; Montage</summary>
+    <summary data-i18n="settings">Einstellungen &amp; Montage</summary>
     <div class="grid">
-      <label for="dist">Abstand Kamera → Fahrbahn (m)
+      <label for="dist"><span data-i18n="distLabel">Abstand Kamera → Fahrbahn (m)</span>
         <input id="dist" type="number" step="0.1" min="0.1" value="1.5"></label>
-      <label for="fov">Bildwinkel horizontal (°)
+      <label for="fov"><span data-i18n="fovLabel">Bildwinkel horizontal (°)</span>
         <input id="fov" type="number" step="1" min="20" max="140" value="65"></label>
-      <label for="unit">Einheit
+      <label for="unit"><span data-i18n="unitLabel">Einheit</span>
         <select id="unit"><option value="kmh">km/h</option><option value="mph">mph</option><option value="ms">m/s</option></select></label>
-      <label for="calf">Kalibrierfaktor
+      <label for="calf"><span data-i18n="calfLabel">Kalibrierfaktor</span>
         <input id="calf" type="number" step="0.01" min="0.05" value="1.00"></label>
     </div>
-    <p class="note"><strong>So montieren:</strong> Handy fest an der Seitenscheibe oder hinten an der Stoßstange halten, Rückkamera schräg nach unten auf den Asphalt neben dem Auto gerichtet. Die App verfolgt, wie schnell die Fahrbahn-Struktur durchs Bild wandert (optischer Fluss). Aus Abstand und Bildwinkel wird berechnet, wie viele Meter ein Bildpunkt sind.</p>
-    <p class="note"><strong>Genauer wird es mit Kalibrierung:</strong> GPS-Vergleich einschalten, mit konstant 30–80 km/h fahren und „Mit GPS kalibrieren" drücken. Die App vergleicht 10 Sekunden lang Kamera und GPS und speichert den Faktor.</p>
-    <p class="note">Schätzwert, kein geeichtes Messgerät. Nur als Beifahrer bedienen.</p>
-    <p class="note">Icon der Android-App: Foto „Bugatti Chiron Royal Blue“ von MrWalkr, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" style="color:var(--muted)">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_Royal_Blue.jpg" style="color:var(--muted)">Wikimedia Commons</a>, zugeschnitten.</p>
+    <p class="note" data-i18n-html="noteMount"><strong>So montieren:</strong> Handy fest an der Seitenscheibe oder hinten an der Stoßstange halten, Rückkamera schräg nach unten auf den Asphalt neben dem Auto gerichtet. Die App verfolgt, wie schnell die Fahrbahn-Struktur durchs Bild wandert (optischer Fluss). Aus Abstand und Bildwinkel wird berechnet, wie viele Meter ein Bildpunkt sind.</p>
+    <p class="note" data-i18n-html="noteCal"><strong>Genauer wird es mit Kalibrierung:</strong> GPS-Vergleich einschalten, mit konstant 30–80 km/h fahren und „Mit GPS kalibrieren" drücken. Die App vergleicht 10 Sekunden lang Kamera und GPS und speichert den Faktor.</p>
+    <p class="note" data-i18n="disclaimer">Schätzwert, kein geeichtes Messgerät. Nur als Beifahrer bedienen.</p>
+    <p class="note" data-i18n-html="credit">Icon der Android-App: Foto „Bugatti Chiron Royal Blue“ von MrWalkr, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" style="color:var(--muted)">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_Royal_Blue.jpg" style="color:var(--muted)">Wikimedia Commons</a>, zugeschnitten.</p>
   </details>
 </main>
 
@@ -137,6 +142,157 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem("kt_"+k); return v===null ? d : JSON.parse(v); }catch{ return d; } },
   set(k, v){ try{ localStorage.setItem("kt_"+k, JSON.stringify(v)); }catch{} }
 };
+
+/* ---------- Sprachen ---------- */
+const LANGS = { de:"Deutsch", en:"English", fr:"Français", es:"Español", it:"Italiano", tr:"Türkçe", pl:"Polski" };
+const LOCALE = { de:"de-DE", en:"en-GB", fr:"fr-FR", es:"es-ES", it:"it-IT", tr:"tr-TR", pl:"pl-PL" };
+const I18N = {
+de:{title:"Kamera-Tacho",max:"Max",avg:"Schnitt",dist:"Strecke km",demoHint:"Demo: simulierte Fahrbahn",liveHint:"Kamera auf die Fahrbahn richten",
+quality:"Bildqualität (Struktur & Eindeutigkeit der Bewegung)",camStart:"Kamera starten",camStop:"Kamera stoppen",reset:"Zurücksetzen",
+gpsOn:"GPS-Vergleich an",gpsOff:"GPS-Vergleich aus",calibrate:"Mit GPS kalibrieren",settings:"Einstellungen & Montage",
+distLabel:"Abstand Kamera → Fahrbahn (m)",fovLabel:"Bildwinkel horizontal (°)",unitLabel:"Einheit",calfLabel:"Kalibrierfaktor",
+noteMount:"<strong>So montieren:</strong> Handy fest an der Seitenscheibe oder hinten an der Stoßstange halten, Rückkamera schräg nach unten auf den Asphalt neben dem Auto gerichtet. Die App verfolgt, wie schnell die Fahrbahn-Struktur durchs Bild wandert (optischer Fluss). Aus Abstand und Bildwinkel wird berechnet, wie viele Meter ein Bildpunkt sind.",
+noteCal:"<strong>Genauer wird es mit Kalibrierung:</strong> GPS-Vergleich einschalten, mit konstant 30–80 km/h fahren und „Mit GPS kalibrieren“ drücken. Die App vergleicht 10 Sekunden lang Kamera und GPS und speichert den Faktor.",
+disclaimer:"Schätzwert, kein geeichtes Messgerät. Nur als Beifahrer bedienen.",
+credit:"Icon der Android-App: Foto „Bugatti Chiron Royal Blue“ von MrWalkr, {cc}, via {wm}, zugeschnitten.",
+demo:"Demo",live:"Live",
+errNoCam:"Dieser Browser gibt keinen Kamerazugriff. Die Seite muss über https:// geöffnet werden.",errCam:"Kamera nicht verfügbar: {e}",
+errCamDenied:"Kamera nicht verfügbar: Zugriff wurde abgelehnt. Bitte in den Einstellungen erlauben.",
+camRunning:"Kamera läuft. Handy ruhig halten, Fahrbahn sollte das Bild füllen.",camStopped:"Kamera gestoppt.",resetDone:"Max, Schnitt und Strecke zurückgesetzt.",
+errNoGps:"Kein GPS verfügbar.",errGps:"GPS-Fehler: {e}",gpsActive:"GPS aktiv. Die GPS-Geschwindigkeit steht oben unter „GPS“.",
+errCalNoCam:"Erst die Kamera starten, dann während der Fahrt kalibrieren.",calibrating:"Kalibriere … noch {s} s. Gleichmäßig weiterfahren.",
+errCalData:"Kalibrierung fehlgeschlagen: zu wenig Daten. Schneller als 11 km/h fahren und auf gute Bildqualität achten.",
+errCalBad:"Kalibrierung verworfen: Werte unplausibel. Montage prüfen.",calibrated:"Kalibriert. Neuer Faktor: {f}"},
+en:{title:"Camera Speedometer",max:"Max",avg:"Average",dist:"Distance km",demoHint:"Demo: simulated road",liveHint:"Point the camera at the road",
+quality:"Image quality (texture & clarity of motion)",camStart:"Start camera",camStop:"Stop camera",reset:"Reset",
+gpsOn:"Turn on GPS comparison",gpsOff:"Turn off GPS comparison",calibrate:"Calibrate with GPS",settings:"Settings & mounting",
+distLabel:"Distance camera → road (m)",fovLabel:"Horizontal field of view (°)",unitLabel:"Unit",calfLabel:"Calibration factor",
+noteMount:"<strong>How to mount:</strong> Hold the phone firmly against the side window or at the rear bumper, with the rear camera angled down at the asphalt next to the car. The app tracks how fast the road texture moves through the image (optical flow). Distance and field of view determine how many metres one pixel covers.",
+noteCal:"<strong>Calibration makes it more accurate:</strong> Turn on GPS comparison, drive at a steady 30–80 km/h and tap “Calibrate with GPS”. The app compares camera and GPS for 10 seconds and saves the factor.",
+disclaimer:"Estimate only, not a certified measuring device. Operate only as a passenger.",
+credit:"Android app icon: photo “Bugatti Chiron Royal Blue” by MrWalkr, {cc}, via {wm}, cropped.",
+demo:"Demo",live:"Live",
+errNoCam:"This browser does not allow camera access. Open the page via https://.",errCam:"Camera not available: {e}",
+errCamDenied:"Camera not available: access was denied. Please allow it in the settings.",
+camRunning:"Camera running. Hold the phone steady; the road should fill the image.",camStopped:"Camera stopped.",resetDone:"Max, average and distance reset.",
+errNoGps:"No GPS available.",errGps:"GPS error: {e}",gpsActive:"GPS active. The GPS speed is shown above under “GPS”.",
+errCalNoCam:"Start the camera first, then calibrate while driving.",calibrating:"Calibrating … {s} s left. Keep driving steadily.",
+errCalData:"Calibration failed: not enough data. Drive faster than 11 km/h and make sure the image quality is good.",
+errCalBad:"Calibration discarded: implausible values. Check the mounting.",calibrated:"Calibrated. New factor: {f}"},
+fr:{title:"Tachymètre caméra",max:"Max",avg:"Moyenne",dist:"Distance km",demoHint:"Démo : route simulée",liveHint:"Pointez la caméra vers la route",
+quality:"Qualité d’image (texture et netteté du mouvement)",camStart:"Démarrer la caméra",camStop:"Arrêter la caméra",reset:"Réinitialiser",
+gpsOn:"Activer la comparaison GPS",gpsOff:"Désactiver la comparaison GPS",calibrate:"Calibrer avec le GPS",settings:"Réglages et fixation",
+distLabel:"Distance caméra → route (m)",fovLabel:"Angle de vue horizontal (°)",unitLabel:"Unité",calfLabel:"Facteur de calibration",
+noteMount:"<strong>Fixation :</strong> tenez le téléphone fermement contre la vitre latérale ou au pare-chocs arrière, caméra arrière inclinée vers l’asphalte à côté de la voiture. L’app suit la vitesse à laquelle la texture de la route traverse l’image (flux optique). La distance et l’angle de vue déterminent combien de mètres représente un pixel.",
+noteCal:"<strong>La calibration améliore la précision :</strong> activez la comparaison GPS, roulez à vitesse constante entre 30 et 80 km/h et appuyez sur « Calibrer avec le GPS ». L’app compare la caméra et le GPS pendant 10 secondes et enregistre le facteur.",
+disclaimer:"Valeur estimée, pas un appareil de mesure homologué. À utiliser uniquement en tant que passager.",
+credit:"Icône de l’app Android : photo « Bugatti Chiron Royal Blue » de MrWalkr, {cc}, via {wm}, recadrée.",
+demo:"Démo",live:"Direct",
+errNoCam:"Ce navigateur n’autorise pas l’accès à la caméra. Ouvrez la page via https://.",errCam:"Caméra indisponible : {e}",
+errCamDenied:"Caméra indisponible : accès refusé. Autorisez-le dans les réglages.",
+camRunning:"Caméra active. Tenez le téléphone immobile ; la route doit remplir l’image.",camStopped:"Caméra arrêtée.",resetDone:"Max, moyenne et distance réinitialisés.",
+errNoGps:"GPS non disponible.",errGps:"Erreur GPS : {e}",gpsActive:"GPS actif. La vitesse GPS s’affiche en haut sous « GPS ».",
+errCalNoCam:"Démarrez d’abord la caméra, puis calibrez en roulant.",calibrating:"Calibration … encore {s} s. Continuez à rouler régulièrement.",
+errCalData:"Échec de la calibration : pas assez de données. Roulez à plus de 11 km/h et veillez à une bonne qualité d’image.",
+errCalBad:"Calibration rejetée : valeurs invraisemblables. Vérifiez la fixation.",calibrated:"Calibré. Nouveau facteur : {f}"},
+es:{title:"Velocímetro de cámara",max:"Máx.",avg:"Media",dist:"Distancia km",demoHint:"Demo: calzada simulada",liveHint:"Apunta la cámara a la calzada",
+quality:"Calidad de imagen (textura y claridad del movimiento)",camStart:"Iniciar cámara",camStop:"Detener cámara",reset:"Restablecer",
+gpsOn:"Activar comparación GPS",gpsOff:"Desactivar comparación GPS",calibrate:"Calibrar con GPS",settings:"Ajustes y montaje",
+distLabel:"Distancia cámara → calzada (m)",fovLabel:"Ángulo de visión horizontal (°)",unitLabel:"Unidad",calfLabel:"Factor de calibración",
+noteMount:"<strong>Montaje:</strong> sujeta el móvil firmemente en la ventanilla lateral o en el parachoques trasero, con la cámara trasera inclinada hacia el asfalto junto al coche. La app sigue la velocidad a la que la textura de la calzada atraviesa la imagen (flujo óptico). Con la distancia y el ángulo de visión calcula cuántos metros mide un píxel.",
+noteCal:"<strong>Con calibración es más preciso:</strong> activa la comparación GPS, conduce a una velocidad constante de 30–80 km/h y pulsa «Calibrar con GPS». La app compara la cámara y el GPS durante 10 segundos y guarda el factor.",
+disclaimer:"Valor estimado, no es un instrumento de medida homologado. Úsalo solo como acompañante.",
+credit:"Icono de la app Android: foto «Bugatti Chiron Royal Blue» de MrWalkr, {cc}, vía {wm}, recortada.",
+demo:"Demo",live:"En vivo",
+errNoCam:"Este navegador no permite acceder a la cámara. Abre la página con https://.",errCam:"Cámara no disponible: {e}",
+errCamDenied:"Cámara no disponible: acceso denegado. Permítelo en los ajustes.",
+camRunning:"Cámara en marcha. Mantén el móvil quieto; la calzada debe llenar la imagen.",camStopped:"Cámara detenida.",resetDone:"Máx., media y distancia restablecidos.",
+errNoGps:"GPS no disponible.",errGps:"Error de GPS: {e}",gpsActive:"GPS activo. La velocidad GPS aparece arriba en «GPS».",
+errCalNoCam:"Primero inicia la cámara y luego calibra mientras conduces.",calibrating:"Calibrando … quedan {s} s. Sigue conduciendo de forma constante.",
+errCalData:"Calibración fallida: datos insuficientes. Conduce a más de 11 km/h y asegúrate de que la calidad de imagen sea buena.",
+errCalBad:"Calibración descartada: valores no plausibles. Revisa el montaje.",calibrated:"Calibrado. Nuevo factor: {f}"},
+it:{title:"Tachimetro a fotocamera",max:"Max",avg:"Media",dist:"Distanza km",demoHint:"Demo: strada simulata",liveHint:"Punta la fotocamera sulla strada",
+quality:"Qualità immagine (texture e nitidezza del movimento)",camStart:"Avvia fotocamera",camStop:"Ferma fotocamera",reset:"Azzera",
+gpsOn:"Attiva confronto GPS",gpsOff:"Disattiva confronto GPS",calibrate:"Calibra con GPS",settings:"Impostazioni e montaggio",
+distLabel:"Distanza fotocamera → strada (m)",fovLabel:"Angolo di campo orizzontale (°)",unitLabel:"Unità",calfLabel:"Fattore di calibrazione",
+noteMount:"<strong>Montaggio:</strong> tieni il telefono ben fermo contro il finestrino laterale o sul paraurti posteriore, con la fotocamera posteriore inclinata verso l’asfalto accanto all’auto. L’app misura quanto velocemente la texture della strada attraversa l’immagine (flusso ottico). Da distanza e angolo di campo calcola a quanti metri corrisponde un pixel.",
+noteCal:"<strong>Con la calibrazione è più preciso:</strong> attiva il confronto GPS, guida a velocità costante tra 30 e 80 km/h e tocca «Calibra con GPS». L’app confronta fotocamera e GPS per 10 secondi e salva il fattore.",
+disclaimer:"Valore stimato, non è uno strumento di misura omologato. Usare solo come passeggero.",
+credit:"Icona dell’app Android: foto «Bugatti Chiron Royal Blue» di MrWalkr, {cc}, tramite {wm}, ritagliata.",
+demo:"Demo",live:"Live",
+errNoCam:"Questo browser non consente l’accesso alla fotocamera. Apri la pagina tramite https://.",errCam:"Fotocamera non disponibile: {e}",
+errCamDenied:"Fotocamera non disponibile: accesso negato. Consentilo nelle impostazioni.",
+camRunning:"Fotocamera attiva. Tieni fermo il telefono; la strada deve riempire l’immagine.",camStopped:"Fotocamera fermata.",resetDone:"Max, media e distanza azzerati.",
+errNoGps:"GPS non disponibile.",errGps:"Errore GPS: {e}",gpsActive:"GPS attivo. La velocità GPS è mostrata in alto sotto «GPS».",
+errCalNoCam:"Avvia prima la fotocamera, poi calibra durante la guida.",calibrating:"Calibrazione … ancora {s} s. Continua a guidare in modo costante.",
+errCalData:"Calibrazione non riuscita: dati insufficienti. Guida a più di 11 km/h e assicurati che la qualità dell’immagine sia buona.",
+errCalBad:"Calibrazione scartata: valori non plausibili. Controlla il montaggio.",calibrated:"Calibrato. Nuovo fattore: {f}"},
+tr:{title:"Kamera Hız Göstergesi",max:"Maks.",avg:"Ortalama",dist:"Mesafe km",demoHint:"Demo: simüle edilmiş yol",liveHint:"Kamerayı yola doğrultun",
+quality:"Görüntü kalitesi (doku ve hareketin netliği)",camStart:"Kamerayı başlat",camStop:"Kamerayı durdur",reset:"Sıfırla",
+gpsOn:"GPS karşılaştırmasını aç",gpsOff:"GPS karşılaştırmasını kapat",calibrate:"GPS ile kalibre et",settings:"Ayarlar ve montaj",
+distLabel:"Kamera → yol mesafesi (m)",fovLabel:"Yatay görüş açısı (°)",unitLabel:"Birim",calfLabel:"Kalibrasyon faktörü",
+noteMount:"<strong>Montaj:</strong> Telefonu yan cama ya da arka tampona sıkıca sabitleyin; arka kamera aracın yanındaki asfalta doğru eğik baksın. Uygulama, yol dokusunun görüntüde ne kadar hızlı kaydığını izler (optik akış). Mesafe ve görüş açısından bir pikselin kaç metreye karşılık geldiği hesaplanır.",
+noteCal:"<strong>Kalibrasyonla daha doğru olur:</strong> GPS karşılaştırmasını açın, 30–80 km/s arasında sabit hızla sürün ve “GPS ile kalibre et”e dokunun. Uygulama 10 saniye boyunca kamerayı GPS ile karşılaştırır ve faktörü kaydeder.",
+disclaimer:"Tahmini değerdir, onaylı bir ölçüm cihazı değildir. Yalnızca yolcu olarak kullanın.",
+credit:"Android uygulama simgesi: MrWalkr’ın “Bugatti Chiron Royal Blue” fotoğrafı, {cc}, {wm} üzerinden, kırpılmış.",
+demo:"Demo",live:"Canlı",
+errNoCam:"Bu tarayıcı kamera erişimine izin vermiyor. Sayfayı https:// ile açın.",errCam:"Kamera kullanılamıyor: {e}",
+errCamDenied:"Kamera kullanılamıyor: erişim reddedildi. Lütfen ayarlardan izin verin.",
+camRunning:"Kamera çalışıyor. Telefonu sabit tutun; yol görüntüyü doldurmalı.",camStopped:"Kamera durduruldu.",resetDone:"Maks., ortalama ve mesafe sıfırlandı.",
+errNoGps:"GPS kullanılamıyor.",errGps:"GPS hatası: {e}",gpsActive:"GPS etkin. GPS hızı yukarıda “GPS” altında gösterilir.",
+errCalNoCam:"Önce kamerayı başlatın, ardından sürüş sırasında kalibre edin.",calibrating:"Kalibre ediliyor … {s} sn kaldı. Sabit hızla sürmeye devam edin.",
+errCalData:"Kalibrasyon başarısız: yetersiz veri. 11 km/s’ten hızlı sürün ve görüntü kalitesinin iyi olduğundan emin olun.",
+errCalBad:"Kalibrasyon reddedildi: değerler mantıksız. Montajı kontrol edin.",calibrated:"Kalibre edildi. Yeni faktör: {f}"},
+pl:{title:"Kamera-prędkościomierz",max:"Maks.",avg:"Średnia",dist:"Dystans km",demoHint:"Demo: symulowana jezdnia",liveHint:"Skieruj kamerę na jezdnię",
+quality:"Jakość obrazu (faktura i wyrazistość ruchu)",camStart:"Uruchom kamerę",camStop:"Zatrzymaj kamerę",reset:"Resetuj",
+gpsOn:"Włącz porównanie GPS",gpsOff:"Wyłącz porównanie GPS",calibrate:"Kalibruj z GPS",settings:"Ustawienia i montaż",
+distLabel:"Odległość kamera → jezdnia (m)",fovLabel:"Poziomy kąt widzenia (°)",unitLabel:"Jednostka",calfLabel:"Współczynnik kalibracji",
+noteMount:"<strong>Montaż:</strong> przytrzymaj telefon stabilnie przy szybie bocznej lub przy tylnym zderzaku, z tylną kamerą skierowaną ukośnie w dół na asfalt obok auta. Aplikacja śledzi, jak szybko faktura jezdni przesuwa się w obrazie (przepływ optyczny). Z odległości i kąta widzenia oblicza, ilu metrom odpowiada jeden piksel.",
+noteCal:"<strong>Kalibracja zwiększa dokładność:</strong> włącz porównanie GPS, jedź ze stałą prędkością 30–80 km/h i dotknij „Kalibruj z GPS”. Aplikacja przez 10 sekund porównuje kamerę z GPS i zapisuje współczynnik.",
+disclaimer:"Wartość szacunkowa, nie jest to legalizowany przyrząd pomiarowy. Obsługuj wyłącznie jako pasażer.",
+credit:"Ikona aplikacji Android: zdjęcie „Bugatti Chiron Royal Blue” autorstwa MrWalkr, {cc}, przez {wm}, przycięte.",
+demo:"Demo",live:"Na żywo",
+errNoCam:"Ta przeglądarka nie zezwala na dostęp do kamery. Otwórz stronę przez https://.",errCam:"Kamera niedostępna: {e}",
+errCamDenied:"Kamera niedostępna: odmówiono dostępu. Zezwól na niego w ustawieniach.",
+camRunning:"Kamera działa. Trzymaj telefon nieruchomo; jezdnia powinna wypełniać obraz.",camStopped:"Kamera zatrzymana.",resetDone:"Maks., średnia i dystans zresetowane.",
+errNoGps:"GPS niedostępny.",errGps:"Błąd GPS: {e}",gpsActive:"GPS aktywny. Prędkość GPS jest wyświetlana u góry w polu „GPS”.",
+errCalNoCam:"Najpierw uruchom kamerę, a potem kalibruj podczas jazdy.",calibrating:"Kalibracja … jeszcze {s} s. Jedź dalej równym tempem.",
+errCalData:"Kalibracja nieudana: za mało danych. Jedź szybciej niż 11 km/h i zadbaj o dobrą jakość obrazu.",
+errCalBad:"Kalibracja odrzucona: nieprawdopodobne wartości. Sprawdź montaż.",calibrated:"Skalibrowano. Nowy współczynnik: {f}"}
+};
+const LINKS = {
+  cc: '<a href="https://creativecommons.org/licenses/by-sa/4.0/" style="color:var(--muted)">CC BY-SA 4.0</a>',
+  wm: '<a href="https://commons.wikimedia.org/wiki/File:Bugatti_Chiron_Royal_Blue.jpg" style="color:var(--muted)">Wikimedia Commons</a>'
+};
+function pickLang(){
+  const saved = store.get("lang", null);
+  if (saved && I18N[saved]) return saved;
+  for (const l of (navigator.languages || [navigator.language || "en"])) {
+    const k = String(l).slice(0,2).toLowerCase();
+    if (I18N[k]) return k;
+  }
+  return "en";
+}
+let LANG = pickLang();
+function T(k, vars){
+  let s = (I18N[LANG] && I18N[LANG][k]) ?? I18N.de[k] ?? k;
+  if (vars) for (const [a,b] of Object.entries(vars)) s = s.split("{"+a+"}").join(String(b));
+  return s;
+}
+let lastMsg = null;
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.title = T("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { el.innerHTML = T(el.dataset.i18nHtml, LINKS); });
+  updateDynamic();
+  if (lastMsg) showMsg();
+  render();
+}
+const langSel = $("lang");
+for (const [k, name] of Object.entries(LANGS)) { const o = document.createElement("option"); o.value = k; o.textContent = name; langSel.appendChild(o); }
+langSel.value = LANG;
+langSel.addEventListener("change", () => { LANG = langSel.value; store.set("lang", LANG); applyLang(); });
 
 /* ---------- Einstellungen ---------- */
 const S = { dist: store.get("dist",1.5), fov: store.get("fov",65), unit: store.get("unit","kmh"), calf: store.get("calf",1) };
@@ -264,7 +420,7 @@ function processFrame(source, sw, sh, t){
 /* ---------- Anzeige ---------- */
 const gctx = $("gauge").getContext("2d");
 const octx = $("overlay").getContext("2d");
-const fmt = (v,d=0) => v.toLocaleString("de-DE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt = (v,d=0) => v.toLocaleString(LOCALE[LANG],{minimumFractionDigits:d,maximumFractionDigits:d});
 function drawGauge(val){
   const u = UNIT[S.unit], c = gctx, W = 560, H = 322, cx = W/2, cy = 290, R = 250;
   c.clearRect(0,0,W,H);
@@ -341,20 +497,25 @@ requestAnimationFrame(demoTick);
 /* ---------- Kamera ---------- */
 const video = $("video");
 let stream = null, wakeLock = null;
-function msg(t, err){ $("msg").textContent = t; $("msg").classList.toggle("err", !!err); }
+function msg(key, vars, err){ lastMsg = {key, vars, err}; showMsg(); }
+function showMsg(){ $("msg").textContent = T(lastMsg.key, lastMsg.vars); $("msg").classList.toggle("err", !!lastMsg.err); }
+function updateDynamic(){
+  $("btnCam").textContent = T(stream ? "camStop" : "camStart");
+  $("mode").textContent = T(stream ? "live" : "demo");
+  $("hint").textContent = T(stream ? "liveHint" : "demoHint");
+  $("btnGps").textContent = T(gpsWatch !== null ? "gpsOff" : "gpsOn");
+}
 function resetStats(){ Object.assign(st, { prev:null, prevT:null, hist:[], v:0, max:0, sumV:0, sumT:0, dist:0, rawHist:[], lastFlow:null, conf:0 }); render(); }
 
 async function startCam(){
-  if (!navigator.mediaDevices?.getUserMedia){ msg("Dieser Browser gibt keinen Kamerazugriff. Die Seite muss über https:// geöffnet werden.", true); return; }
+  if (!navigator.mediaDevices?.getUserMedia){ msg("errNoCam", null, true); return; }
   try{
     stream = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:"environment"}, width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:60} } });
-  }catch(e){ msg("Kamera nicht verfügbar: " + (e.name==="NotAllowedError" ? "Zugriff wurde abgelehnt. Bitte in den Browser-Einstellungen erlauben." : e.message), true); return; }
+  }catch(e){ (e.name==="NotAllowedError" ? msg("errCamDenied", null, true) : msg("errCam", {e: e.message}, true)); return; }
   video.srcObject = stream; await video.play();
   demoOn = false; demo.hidden = true; resetStats();
-  $("mode").textContent = "Live"; $("mode").className = "pill live";
-  $("hint").textContent = "Kamera auf die Fahrbahn richten";
-  $("btnCam").textContent = "Kamera stoppen";
-  msg("Kamera läuft. Handy ruhig halten, Fahrbahn sollte das Bild füllen.");
+  $("mode").className = "pill live"; updateDynamic();
+  msg("camRunning");
   try{ wakeLock = await navigator.wakeLock?.request("screen"); }catch{}
   const useVFC = "requestVideoFrameCallback" in video;
   const loop = (now, meta) => {
@@ -369,14 +530,12 @@ async function startCam(){
 function stopCam(){
   stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
   try{ wakeLock?.release(); }catch{} wakeLock = null;
-  $("btnCam").textContent = "Kamera starten";
-  $("mode").textContent = "Demo"; $("mode").className = "pill demo";
-  $("hint").textContent = "Demo: simulierte Fahrbahn";
+  $("mode").className = "pill demo"; updateDynamic();
   demo.hidden = false; demoOn = true; demoLast = null; resetStats(); requestAnimationFrame(demoTick);
-  msg("Kamera gestoppt.");
+  msg("camStopped");
 }
 $("btnCam").addEventListener("click", () => stream ? stopCam() : startCam());
-$("btnReset").addEventListener("click", () => { resetStats(); msg("Max, Schnitt und Strecke zurückgesetzt."); });
+$("btnReset").addEventListener("click", () => { resetStats(); msg("resetDone"); });
 document.addEventListener("visibilitychange", async () => {
   if (stream && document.visibilityState === "visible"){ try{ wakeLock = await navigator.wakeLock?.request("screen"); }catch{} }
 });
@@ -384,36 +543,36 @@ document.addEventListener("visibilitychange", async () => {
 /* ---------- GPS-Vergleich & Kalibrierung ---------- */
 let gpsWatch = null; const gpsHist = [];
 $("btnGps").addEventListener("click", () => {
-  if (gpsWatch !== null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; gpsSpeed=null; $("btnGps").textContent="GPS-Vergleich an"; $("btnCal").disabled=true; render(); return; }
-  if (!navigator.geolocation){ msg("Kein GPS in diesem Browser.", true); return; }
+  if (gpsWatch !== null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; gpsSpeed=null; updateDynamic(); $("btnCal").disabled=true; render(); return; }
+  if (!navigator.geolocation){ msg("errNoGps", null, true); return; }
   gpsWatch = navigator.geolocation.watchPosition(p => {
     gpsSpeed = (p.coords.speed ?? null);
     if (gpsSpeed !== null) gpsHist.push({ t:performance.now()/1000, v:gpsSpeed });
     while (gpsHist.length && performance.now()/1000 - gpsHist[0].t > 15) gpsHist.shift();
-  }, e => msg("GPS-Fehler: " + e.message, true), { enableHighAccuracy:true, maximumAge:0 });
-  $("btnGps").textContent = "GPS-Vergleich aus"; $("btnCal").disabled = false;
-  msg("GPS aktiv. Die GPS-Geschwindigkeit steht oben unter „GPS“.");
+  }, e => msg("errGps", {e: e.message}, true), { enableHighAccuracy:true, maximumAge:0 });
+  updateDynamic(); $("btnCal").disabled = false;
+  msg("gpsActive");
 });
 $("btnCal").addEventListener("click", () => {
-  if (!stream){ msg("Erst die Kamera starten, dann während der Fahrt kalibrieren.", true); return; }
+  if (!stream){ msg("errCalNoCam", null, true); return; }
   $("btnCal").disabled = true; let left = 10;
   const camSum = [], gpsSum = [];
   const iv = setInterval(() => {
     const raw = st.hist.length ? st.v / S.calf : null;
     if (raw && gpsSpeed !== null && gpsSpeed > 3){ camSum.push(raw); gpsSum.push(gpsSpeed); }
-    msg(`Kalibriere … noch ${left} s. Gleichmäßig weiterfahren.`);
+    msg("calibrating", {s: left});
     if (--left < 0){
       clearInterval(iv); $("btnCal").disabled = false;
-      if (camSum.length < 5){ msg("Kalibrierung fehlgeschlagen: zu wenig Daten. Schneller als 11 km/h fahren und auf gute Bildqualität achten.", true); return; }
+      if (camSum.length < 5){ msg("errCalData", null, true); return; }
       const f = gpsSum.reduce((a,b)=>a+b,0) / camSum.reduce((a,b)=>a+b,0);
-      if (!(f>0.05 && f<20)){ msg("Kalibrierung verworfen: Werte unplausibel. Montage prüfen.", true); return; }
+      if (!(f>0.05 && f<20)){ msg("errCalBad", null, true); return; }
       S.calf = f; store.set("calf", f); $("calf").value = f.toFixed(2);
-      msg(`Kalibriert. Neuer Faktor: ${fmt(f,2)}`);
+      msg("calibrated", {f: fmt(f,2)});
     }
   }, 1000);
 });
 
-render();
+applyLang();
 
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
